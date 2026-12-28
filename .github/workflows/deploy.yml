@@ -25,5 +25,5 @@ jobs:
       - name: Autenticar na org
         env:
           SFDX_AUTH_URL: ${{ secrets.SFDX_AUTH_URL }}
-        run: printf '%s' "$SFDX_AUTH_URL" | sf org login sfdx-url --sfdx-url-stdin --alias target
+        run: printf '%s' "$SFDX_AUTH_URL" | sf org login sfdx-url --alias target --sfdx-url-stdin
       - run: sf project deploy start --source-dir force-app --test-level RunLocalTests --target-org target --wait 60
