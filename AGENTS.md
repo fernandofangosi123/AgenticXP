@@ -135,6 +135,9 @@ Valem para a API 68.0. Não use recursos beta ou de versões superiores sem ante
 - Dispare eventos com `bubbles: false, composed: false`. Em `detail`, envie primitivos ou uma cópia do objeto. Entre componentes sem ancestral comum, use Lightning Message Service, não `pubsub`.
 - Trate `error` em todo `@wire` e em toda chamada imperativa, e mostre o estado de erro na interface.
 - Prefira componentes base `lightning-*`; em marcação própria, garanta rótulos e navegação por teclado.
+- Use o SLDS 2 sempre que possível: componentes base primeiro, depois blueprints e classes utilitárias `slds-*`, e CSS próprio só quando eles não bastarem. Se algo não puder seguir o SLDS 2, registre o motivo.
+- Em CSS próprio, use os styling hooks globais `--slds-g-*` com valor de fallback (`var(--slds-g-color-surface-1, #ffffff)`), em vez de fixar cores, espaçamentos, fontes, bordas ou sombras. Não use design tokens do SLDS 1 (`--lwc-*`, `token()`) nem sobrescreva classes `.slds-*`; crie uma classe própria.
+- Valide a marcação e o CSS dos componentes com `npx @salesforce-ux/slds-linter@latest lint force-app` e corrija também os avisos: eles não alteram o código de saída.
 
 ### Testes
 
