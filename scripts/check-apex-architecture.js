@@ -1,4 +1,4 @@
-// Verifica se classes e triggers seguem o padrão de camadas descrito no CLAUDE.md.
+// Verifica se classes e triggers seguem o padrão de camadas descrito no AGENTS.md.
 // Uso: node scripts/check-apex-architecture.js [pasta]
 const fs = require("fs");
 const path = require("path");
