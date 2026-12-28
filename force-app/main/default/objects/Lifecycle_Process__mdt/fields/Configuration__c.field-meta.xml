@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Configuration__c</fullName>
+    <description
+  >JSON com os stages; a ordem da lista define a sequência. Não edite em versões em uso: crie uma nova versão. Exemplo: {"stages":[{"key":"qualification","label":"Qualificação","icon":"standard:lead","blockOnPending":true,"fields":[{"apiName":"Amount","required":true},{"apiName":"NextStep","required":false}]}]}</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <inlineHelpText
+  >JSON com os stages, na ordem do processo. Não edite em versões em uso: crie uma nova versão. O formato está na descrição do campo.</inlineHelpText>
+    <label>Configuração (JSON)</label>
+    <length>131072</length>
+    <type>LongTextArea</type>
+    <visibleLines>25</visibleLines>
+</CustomField>
