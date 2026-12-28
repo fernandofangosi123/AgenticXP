@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Formatação, lint e testes LWC
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run prettier:verify
+      - run: npm run check:apex
+      - run: npm run lint -- --no-error-on-unmatched-pattern
+      - run: npm run test:unit -- -- --passWithNoTests
+
+  code-analyzer:
+    name: Salesforce Code Analyzer
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: npm install -g @salesforce/cli@latest
+      - run: sf plugins install code-analyzer@latest
+      - name: Analisar código
+        id: analyzer
+        uses: forcedotcom/run-code-analyzer@v2
+        with:
+          run-arguments: --workspace force-app --view detail --output-file sfca_results.html --output-file sfca_results.json
+          github-token: ${{ github.token }}
+      - name: Falhar com violações críticas ou altas
+        if: |
+          steps.analyzer.outputs.exit-code > 0 ||
+          steps.analyzer.outputs.num-sev1-violations > 0 ||
+          steps.analyzer.outputs.num-sev2-violations > 0
+        run: exit 1
+
+  validate:
+    name: Validar deploy na org
+    if: github.event_name == 'pull_request'
+    needs: quality
+    runs-on: ubuntu-latest
+    env:
+      HAS_ORG_AUTH: ${{ secrets.SFDX_AUTH_URL != '' }}
+    steps:
+      - name: Avisar que a org não está configurada
+        if: env.HAS_ORG_AUTH != 'true'
+        run: echo "::warning::Secret SFDX_AUTH_URL ausente; a validação na org foi ignorada."
+      - uses: actions/checkout@v7
+        if: env.HAS_ORG_AUTH == 'true'
+      - uses: actions/setup-node@v7
+        if: env.HAS_ORG_AUTH == 'true'
+        with:
+          node-version: 22
+      - name: Instalar Salesforce CLI
+        if: env.HAS_ORG_AUTH == 'true'
+        run: npm install -g @salesforce/cli@latest
+      - name: Autenticar na org
+        if: env.HAS_ORG_AUTH == 'true'
+        env:
+          SFDX_AUTH_URL: ${{ secrets.SFDX_AUTH_URL }}
+        run: printf '%s' "$SFDX_AUTH_URL" | sf org login sfdx-url --sfdx-url-stdin --alias target
+      - name: Validar sem gravar
+        if: env.HAS_ORG_AUTH == 'true'
+        run: sf project deploy start --dry-run --source-dir force-app --test-level RunLocalTests --target-org target --wait 60
