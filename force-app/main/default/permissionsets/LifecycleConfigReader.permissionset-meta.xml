@@ -14,7 +14,7 @@
     </classAccesses>
     <customMetadataTypeAccesses>
         <enabled>true</enabled>
-        <name>Lifecycle_Process__mdt</name>
+        <name>LifecycleProcess__mdt</name>
     </customMetadataTypeAccesses>
     <description
   >Permite ler a configuração dos processos de Lifecycle. Não permite criar nem alterar versões.</description>
