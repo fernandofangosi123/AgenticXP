@@ -6,6 +6,6 @@
     AND(NOT(ISNEW()), OR(ISCHANGED(RecordId__c), ISCHANGED(ObjectApiName__c), ISCHANGED(ProcessKey__c), ISCHANGED(ProcessVersion__c), ISCHANGED(TotalStages__c)))
   </errorConditionFormula>
   <errorMessage>
-    A origem, o processo, a versão e o total de stages são imutáveis.
+    The source, process, version, and total stages are immutable.
   </errorMessage>
 </ValidationRule>

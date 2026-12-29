@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
   <description>
-    Leitura do progresso e das passagens compartilhadas com o usuário.
+    Read access to progress and stage entries shared with the user.
   </description>
   <fieldPermissions>
     <editable>false</editable>
@@ -13,7 +13,7 @@
     <field>LifecycleStageHistory__c.ExitedAt__c</field>
     <readable>true</readable>
   </fieldPermissions>
-  <label>Leitura de Lifecycle</label>
+  <label>Lifecycle Read</label>
   <objectPermissions>
     <allowCreate>false</allowCreate>
     <allowDelete>false</allowDelete>

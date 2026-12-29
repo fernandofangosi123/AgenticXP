@@ -5,5 +5,5 @@
   <errorConditionFormula>
     AND(ISNEW(), NOT(ISPICKVAL(Status__c, "Open")))
   </errorConditionFormula>
-  <errorMessage>O Lifecycle deve iniciar em aberto.</errorMessage>
+  <errorMessage>A Lifecycle must start as Open.</errorMessage>
 </ValidationRule>

@@ -5,5 +5,5 @@
   <errorConditionFormula>
     OpenStagesCount__c &gt; 1
   </errorConditionFormula>
-  <errorMessage>Encerre a passagem anterior antes de abrir outra.</errorMessage>
+  <errorMessage>Close the previous stage entry before opening another one.</errorMessage>
 </ValidationRule>

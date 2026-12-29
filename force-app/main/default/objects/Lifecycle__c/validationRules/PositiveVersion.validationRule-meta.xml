@@ -5,5 +5,5 @@
   <errorConditionFormula>
     ProcessVersion__c &lt; 1
   </errorConditionFormula>
-  <errorMessage>A versão deve ser positiva.</errorMessage>
+  <errorMessage>The version must be greater than zero.</errorMessage>
 </ValidationRule>

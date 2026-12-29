@@ -5,5 +5,5 @@
   <errorConditionFormula>
     AND(NOT(ISNEW()), OR(ISCHANGED(StageKey__c), ISCHANGED(EnteredAt__c), ISCHANGED(EnteredBy__c)))
   </errorConditionFormula>
-  <errorMessage>O stage, a entrada e o usuário são imutáveis.</errorMessage>
+  <errorMessage>The stage, entry time, and user are immutable.</errorMessage>
 </ValidationRule>

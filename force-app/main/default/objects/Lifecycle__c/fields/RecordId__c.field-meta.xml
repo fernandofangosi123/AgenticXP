@@ -2,9 +2,9 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
   <fullName>RecordId__c</fullName>
   <description>
-    ID Salesforce de 18 caracteres da origem, sem vínculo de exclusão.
+    18-character Salesforce ID of the source record, without a delete link.
   </description>
-  <label>ID do registro</label>
+  <label>Record ID</label>
   <caseSensitive>false</caseSensitive>
   <length>18</length>
   <unique>true</unique>

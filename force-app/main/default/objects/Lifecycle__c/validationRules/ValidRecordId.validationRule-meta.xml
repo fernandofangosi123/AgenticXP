@@ -5,5 +5,5 @@
   <errorConditionFormula>
     NOT(REGEX(RecordId__c, "[a-zA-Z0-9]{18}"))
   </errorConditionFormula>
-  <errorMessage>Informe um ID de 18 caracteres alfanuméricos.</errorMessage>
+  <errorMessage>Enter an 18-character alphanumeric ID.</errorMessage>
 </ValidationRule>

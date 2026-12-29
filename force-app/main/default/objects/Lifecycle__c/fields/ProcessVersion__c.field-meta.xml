@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
   <fullName>ProcessVersion__c</fullName>
-  <description>Versão do processo na criação do Lifecycle.</description>
-  <label>Versão do processo</label>
+  <description>Process version at Lifecycle creation.</description>
+  <label>Process Version</label>
   <precision>9</precision>
   <scale>0</scale>
   <required>true</required>

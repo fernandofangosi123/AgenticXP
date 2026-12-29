@@ -5,5 +5,5 @@
   <errorConditionFormula>
     AND(ISCHANGED(ExitedAt__c), NOT(ISBLANK(PRIORVALUE(ExitedAt__c))))
   </errorConditionFormula>
-  <errorMessage>A saída já registrada é definitiva.</errorMessage>
+  <errorMessage>A recorded exit time is final.</errorMessage>
 </ValidationRule>
