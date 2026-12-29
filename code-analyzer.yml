@@ -1,0 +1,25 @@
+# Configuração do Salesforce Code Analyzer, usada localmente e no CI.
+engines:
+  pmd:
+    custom_rulesets:
+      - config/pmd-ruleset.xml
+
+rules:
+  pmd:
+    # Substituídas pelas versões ajustadas em config/pmd-ruleset.xml.
+    ApexUnitTestClassShouldHaveAsserts:
+      disabled: true
+    EmptyStatementBlock:
+      disabled: true
+    ProjectTestShouldHaveAsserts:
+      severity: 3
+      tags: ["Recommended", "BestPractices", "Apex"]
+    ProjectEmptyStatementBlock:
+      severity: 3
+      tags: ["Recommended", "ErrorProne", "Apex"]
+    # Exige runAs em todo teste; o projeto usa runAs só para testar permissões.
+    ApexUnitTestClassShouldHaveRunAs:
+      disabled: true
+    # Exige @param e @return em todo método; o projeto não adota esse padrão.
+    ApexDoc:
+      disabled: true
