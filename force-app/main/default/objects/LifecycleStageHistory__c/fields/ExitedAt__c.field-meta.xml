@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+  <fullName>ExitedAt__c</fullName>
+  <description>Data e hora da saída. Vazio durante a passagem.</description>
+  <label>Saída</label>
+  <type>DateTime</type>
+</CustomField>

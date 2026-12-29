@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+  <fullName>ValidExit</fullName>
+  <active>true</active>
+  <errorConditionFormula>
+    ExitedAt__c &lt; EnteredAt__c
+  </errorConditionFormula>
+  <errorMessage>A saída não pode ser anterior à entrada.</errorMessage>
+</ValidationRule>

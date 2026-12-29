@@ -150,9 +150,10 @@ Valem para a API 68.0. Não use recursos beta ou de versões superiores sem ante
 
 ### Metadados
 
+- Nomeie objetos, campos, Custom Metadata Types e permission sets em inglês e PascalCase, sem sublinhado: `LifecycleProcess__mdt`, `IsActive__c`, `LifecycleConfigReader`. O único sublinhado é o do sufixo (`__c`, `__mdt`). Rótulos ficam em português.
 - Conceda acesso por permission sets e permission set groups, não por profiles. Todo objeto, campo ou classe Apex novo deve vir com o permission set correspondente.
 - Não fixe IDs de registros, record types ou profiles, nem URLs de org. Resolva por DeveloperName e guarde configurações em Custom Metadata Types.
-- Preencha `description` em todo objeto, campo, Flow e permission set novo.
+- Preencha `description` em todo objeto, campo, Flow e permission set novo, sempre em inglês. A regra vale para a descrição de qualquer metadado, inclusive ao alterar um existente.
 
 ### Deploy e qualidade
 

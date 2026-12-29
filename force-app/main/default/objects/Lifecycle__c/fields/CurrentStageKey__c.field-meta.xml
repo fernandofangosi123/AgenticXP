@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+  <fullName>CurrentStageKey__c</fullName>
+  <description>
+    Chave do stage atual ou do último stage antes do encerramento.
+  </description>
+  <label>Stage atual</label>
+  <length>255</length>
+  <required>true</required>
+  <type>Text</type>
+</CustomField>

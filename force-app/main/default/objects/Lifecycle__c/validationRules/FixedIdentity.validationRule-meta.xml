@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+  <fullName>FixedIdentity</fullName>
+  <active>true</active>
+  <errorConditionFormula>
+    AND(NOT(ISNEW()), OR(ISCHANGED(RecordId__c), ISCHANGED(ObjectApiName__c), ISCHANGED(ProcessKey__c), ISCHANGED(ProcessVersion__c), ISCHANGED(TotalStages__c)))
+  </errorConditionFormula>
+  <errorMessage>
+    A origem, o processo, a versão e o total de stages são imutáveis.
+  </errorMessage>
+</ValidationRule>
