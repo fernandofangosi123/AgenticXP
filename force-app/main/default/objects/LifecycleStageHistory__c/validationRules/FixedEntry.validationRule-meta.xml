@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+  <fullName>FixedEntry</fullName>
+  <active>true</active>
+  <errorConditionFormula>
+    AND(NOT(ISNEW()), OR(ISCHANGED(StageKey__c), ISCHANGED(EnteredAt__c), ISCHANGED(EnteredBy__c)))
+  </errorConditionFormula>
+  <errorMessage>O stage, a entrada e o usuário são imutáveis.</errorMessage>
+</ValidationRule>
