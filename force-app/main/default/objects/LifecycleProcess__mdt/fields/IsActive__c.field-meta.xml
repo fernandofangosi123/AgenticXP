@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>IsActive__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description
+  >Indica a versão usada nos novos Lifecycles. Mantenha só uma versão ativa por processo: ao ativar a nova, desative a anterior, sem apagá-la. Os Lifecycles em andamento continuam na versão em que nasceram.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <inlineHelpText
+  >Marque só uma versão por processo. Ao ativar a nova, desative a anterior, mas não a apague: registros em andamento ainda a usam.</inlineHelpText>
+    <label>Ativo</label>
+    <type>Checkbox</type>
+</CustomField>

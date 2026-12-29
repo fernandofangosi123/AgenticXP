@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customMetadataTypeAccesses>
+        <enabled>true</enabled>
+        <name>LifecycleProcess__mdt</name>
+    </customMetadataTypeAccesses>
+    <description
+  >Permite ler a configuração dos processos de Lifecycle. Não permite criar nem alterar versões.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Lifecycle: leitura da configuração</label>
+</PermissionSet>
