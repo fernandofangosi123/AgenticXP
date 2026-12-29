@@ -2,9 +2,9 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
   <fullName>OpenStagesCount__c</fullName>
   <description>
-    Contagem interna para impedir passagens abertas simultâneas.
+    Internal count used to prevent simultaneous open stage entries.
   </description>
-  <label>Passagens abertas</label>
+  <label>Open Stage Entries</label>
   <summaryFilterItems>
     <field>LifecycleStageHistory__c.ExitedAt__c</field>
     <operation>equals</operation>

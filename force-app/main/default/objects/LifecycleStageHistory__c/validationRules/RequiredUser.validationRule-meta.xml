@@ -3,5 +3,5 @@
   <fullName>RequiredUser</fullName>
   <active>true</active>
   <errorConditionFormula>ISBLANK(EnteredBy__c)</errorConditionFormula>
-  <errorMessage>Informe o usuário de entrada.</errorMessage>
+  <errorMessage>Enter the user who entered the stage.</errorMessage>
 </ValidationRule>

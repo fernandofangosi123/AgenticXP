@@ -6,6 +6,6 @@
     AND(NOT(ISNEW()), NOT(ISPICKVAL(PRIORVALUE(Status__c), "Open")), OR(ISCHANGED(Status__c), ISCHANGED(CurrentStageKey__c)))
   </errorConditionFormula>
   <errorMessage>
-    A situação e o stage de um Lifecycle encerrado são definitivos.
+    The status and stage of a closed Lifecycle are final.
   </errorMessage>
 </ValidationRule>

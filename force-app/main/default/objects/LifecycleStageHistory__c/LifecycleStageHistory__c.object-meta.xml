@@ -2,19 +2,19 @@
 <CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
   <deploymentStatus>Deployed</deploymentStatus>
   <description>
-    Uma passagem por stage, inclusive em retornos ao mesmo stage.
+    A stage entry, including returns to the same stage.
   </description>
   <enableActivities>false</enableActivities>
   <enableFeeds>false</enableFeeds>
   <enableReports>true</enableReports>
   <enableSearch>false</enableSearch>
   <externalSharingModel>ControlledByParent</externalSharingModel>
-  <label>Histórico de Stages</label>
+  <label>Stage History</label>
   <nameField>
     <displayFormat>LSH-{000000000}</displayFormat>
-    <label>Número do Histórico de Stages</label>
+    <label>Stage History Number</label>
     <type>AutoNumber</type>
   </nameField>
-  <pluralLabel>Históricos de Stages</pluralLabel>
+  <pluralLabel>Stage Histories</pluralLabel>
   <sharingModel>ControlledByParent</sharingModel>
 </CustomObject>

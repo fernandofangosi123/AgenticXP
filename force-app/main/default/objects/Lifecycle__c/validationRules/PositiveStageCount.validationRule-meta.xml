@@ -5,5 +5,5 @@
   <errorConditionFormula>
     TotalStages__c &lt; 1
   </errorConditionFormula>
-  <errorMessage>O total de stages deve ser positivo.</errorMessage>
+  <errorMessage>Total stages must be greater than zero.</errorMessage>
 </ValidationRule>

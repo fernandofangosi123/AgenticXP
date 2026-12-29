@@ -2,9 +2,9 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
   <fullName>CurrentStageKey__c</fullName>
   <description>
-    Chave do stage atual ou do último stage antes do encerramento.
+    Key of the current stage, or the last stage before closure.
   </description>
-  <label>Stage atual</label>
+  <label>Current Stage</label>
   <length>255</length>
   <required>true</required>
   <type>Text</type>

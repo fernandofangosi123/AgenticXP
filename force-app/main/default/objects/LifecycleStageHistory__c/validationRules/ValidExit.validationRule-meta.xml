@@ -5,5 +5,5 @@
   <errorConditionFormula>
     ExitedAt__c &lt; EnteredAt__c
   </errorConditionFormula>
-  <errorMessage>A saída não pode ser anterior à entrada.</errorMessage>
+  <errorMessage>The exit time cannot be earlier than the entry time.</errorMessage>
 </ValidationRule>
