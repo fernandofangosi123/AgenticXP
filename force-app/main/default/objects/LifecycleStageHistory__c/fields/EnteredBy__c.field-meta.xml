@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+  <fullName>EnteredBy__c</fullName>
+  <description>Usuário que provocou a entrada no stage.</description>
+  <label>Usuário de entrada</label>
+  <deleteConstraint>SetNull</deleteConstraint>
+  <referenceTo>User</referenceTo>
+  <relationshipName>LifecycleStageEntries</relationshipName>
+  <type>Lookup</type>
+</CustomField>

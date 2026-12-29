@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+  <fullName>ValidRecordId</fullName>
+  <active>true</active>
+  <errorConditionFormula>
+    NOT(REGEX(RecordId__c, "[a-zA-Z0-9]{18}"))
+  </errorConditionFormula>
+  <errorMessage>Informe um ID de 18 caracteres alfanuméricos.</errorMessage>
+</ValidationRule>
