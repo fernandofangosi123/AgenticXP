@@ -4,39 +4,39 @@ private class LifecycleProcessServiceTest {
   private static final String VALID_JSON = '{"stages":[{"key":"b","label":"B","icon":"standard:lead","blockOnPending":false,"fields":[{"apiName":"Amount","required":true},{"apiName":"nextstep"}]},{"key":"a","label":"A"}]}';
 
   private class SelectorStub implements ILifecycleProcessSelector {
-    private List<Lifecycle_Process__mdt> records;
+    private List<LifecycleProcess__mdt> records;
 
-    private SelectorStub(List<Lifecycle_Process__mdt> records) {
+    private SelectorStub(List<LifecycleProcess__mdt> records) {
       this.records = records;
     }
 
-    public List<Lifecycle_Process__mdt> selectByProcess(String processName) {
+    public List<LifecycleProcess__mdt> selectByProcess(String processName) {
       return records;
     }
   }
 
-  private static Lifecycle_Process__mdt version(
+  private static LifecycleProcess__mdt version(
     Integer versionNumber,
     Boolean isActive,
     String configuration
   ) {
-    return new Lifecycle_Process__mdt(
+    return new LifecycleProcess__mdt(
       DeveloperName = 'Sales_v' + versionNumber,
       Process__c = PROCESS,
       Version__c = versionNumber,
-      Is_Active__c = isActive,
+      IsActive__c = isActive,
       Configuration__c = configuration
     );
   }
 
   private static ILifecycleProcessService serviceWith(
-    List<Lifecycle_Process__mdt> records
+    List<LifecycleProcess__mdt> records
   ) {
     return new LifecycleProcessService(new SelectorStub(records));
   }
 
   private static void assertActiveFails(
-    List<Lifecycle_Process__mdt> records,
+    List<LifecycleProcess__mdt> records,
     List<String> expectedParts
   ) {
     String message;
@@ -59,7 +59,7 @@ private class LifecycleProcessServiceTest {
     List<String> expectedParts
   ) {
     assertActiveFails(
-      new List<Lifecycle_Process__mdt>{ version(1, true, configuration) },
+      new List<LifecycleProcess__mdt>{ version(1, true, configuration) },
       expectedParts
     );
   }
@@ -67,7 +67,7 @@ private class LifecycleProcessServiceTest {
   @IsTest
   static void activeVersionKeepsOrderAndAppliesDefaults() {
     LifecycleProcessConfig config = serviceWith(
-        new List<Lifecycle_Process__mdt>{
+        new List<LifecycleProcess__mdt>{
           version(1, false, 'invalid but inactive'),
           version(2, true, VALID_JSON)
         }
@@ -88,7 +88,7 @@ private class LifecycleProcessServiceTest {
   @IsTest
   static void specificVersionMayBeInactive() {
     LifecycleProcessConfig config = serviceWith(
-        new List<Lifecycle_Process__mdt>{
+        new List<LifecycleProcess__mdt>{
           version(1, false, VALID_JSON),
           version(2, true, VALID_JSON)
         }
@@ -100,7 +100,7 @@ private class LifecycleProcessServiceTest {
   @IsTest
   static void missingOrDuplicatedSpecificVersionFails() {
     ILifecycleProcessService service = serviceWith(
-      new List<Lifecycle_Process__mdt>{
+      new List<LifecycleProcess__mdt>{
         version(1, true, VALID_JSON),
         version(1, false, VALID_JSON)
       }
@@ -125,7 +125,7 @@ private class LifecycleProcessServiceTest {
   @IsTest
   static void noActiveVersionFails() {
     assertActiveFails(
-      new List<Lifecycle_Process__mdt>{ version(1, false, VALID_JSON) },
+      new List<LifecycleProcess__mdt>{ version(1, false, VALID_JSON) },
       new List<String>{ 'não tem versão ativa' }
     );
   }
@@ -133,7 +133,7 @@ private class LifecycleProcessServiceTest {
   @IsTest
   static void moreThanOneActiveVersionFails() {
     assertActiveFails(
-      new List<Lifecycle_Process__mdt>{
+      new List<LifecycleProcess__mdt>{
         version(1, true, VALID_JSON),
         version(2, true, VALID_JSON)
       },
@@ -184,7 +184,7 @@ private class LifecycleProcessServiceTest {
       stages.add(new Map<String, Object>{ 'key' => 'stage' + i });
     }
     LifecycleProcessConfig config = serviceWith(
-        new List<Lifecycle_Process__mdt>{
+        new List<LifecycleProcess__mdt>{
           version(
             1,
             true,

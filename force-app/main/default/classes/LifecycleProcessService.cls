@@ -19,11 +19,9 @@ public with sharing class LifecycleProcessService implements ILifecycleProcessSe
     String processName,
     Schema.SObjectType objectType
   ) {
-    List<Lifecycle_Process__mdt> matches = new List<Lifecycle_Process__mdt>();
-    for (
-      Lifecycle_Process__mdt record : selector.selectByProcess(processName)
-    ) {
-      if (record.Is_Active__c) {
+    List<LifecycleProcess__mdt> matches = new List<LifecycleProcess__mdt>();
+    for (LifecycleProcess__mdt record : selector.selectByProcess(processName)) {
+      if (record.IsActive__c) {
         matches.add(record);
       }
     }
@@ -52,10 +50,8 @@ public with sharing class LifecycleProcessService implements ILifecycleProcessSe
     Integer version,
     Schema.SObjectType objectType
   ) {
-    List<Lifecycle_Process__mdt> matches = new List<Lifecycle_Process__mdt>();
-    for (
-      Lifecycle_Process__mdt record : selector.selectByProcess(processName)
-    ) {
+    List<LifecycleProcess__mdt> matches = new List<LifecycleProcess__mdt>();
+    for (LifecycleProcess__mdt record : selector.selectByProcess(processName)) {
       if (record.Version__c == version) {
         matches.add(record);
       }
@@ -84,7 +80,7 @@ public with sharing class LifecycleProcessService implements ILifecycleProcessSe
   }
 
   private LifecycleProcessConfig toConfig(
-    Lifecycle_Process__mdt record,
+    LifecycleProcess__mdt record,
     Schema.SObjectType objectType
   ) {
     String prefix =
@@ -185,9 +181,9 @@ public with sharing class LifecycleProcessService implements ILifecycleProcessSe
     return errors;
   }
 
-  private String joinDeveloperNames(List<Lifecycle_Process__mdt> records) {
+  private String joinDeveloperNames(List<LifecycleProcess__mdt> records) {
     List<String> names = new List<String>();
-    for (Lifecycle_Process__mdt record : records) {
+    for (LifecycleProcess__mdt record : records) {
       names.add(record.DeveloperName);
     }
     return String.join(names, ', ');

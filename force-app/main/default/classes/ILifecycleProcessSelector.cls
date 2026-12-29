@@ -3,5 +3,5 @@
  */
 public interface ILifecycleProcessSelector {
   /** Devolve todas as versões do processo, ativas ou não. */
-  List<Lifecycle_Process__mdt> selectByProcess(String processName);
+  List<LifecycleProcess__mdt> selectByProcess(String processName);
 }

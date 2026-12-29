@@ -28,7 +28,7 @@ private class LifecycleProcessSelectorTest {
     PermissionSet configReader = [
       SELECT Id
       FROM PermissionSet
-      WHERE Name = 'Lifecycle_Config_Reader'
+      WHERE Name = 'LifecycleConfigReader'
     ];
     insert as system new PermissionSetAssignment(
       AssigneeId = reader.Id,
@@ -58,7 +58,7 @@ private class LifecycleProcessSelectorTest {
         Assert.fail('Expected QueryException');
       } catch (QueryException e) {
         Assert.isTrue(
-          e.getMessage().contains('Lifecycle_Process__mdt'),
+          e.getMessage().contains('LifecycleProcess__mdt'),
           'Unexpected message: ' + e.getMessage()
         );
       }
@@ -68,7 +68,7 @@ private class LifecycleProcessSelectorTest {
   @IsTest
   static void returnsItsObjectType() {
     Assert.areEqual(
-      Lifecycle_Process__mdt.SObjectType,
+      LifecycleProcess__mdt.SObjectType,
       new LifecycleProcessSelector().getSObjectType(),
       'Unexpected object type'
     );

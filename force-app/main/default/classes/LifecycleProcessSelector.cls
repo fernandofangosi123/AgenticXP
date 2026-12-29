@@ -1,10 +1,10 @@
 /**
- * Único lugar com SOQL de Lifecycle_Process__mdt.
+ * Único lugar com SOQL de LifecycleProcess__mdt.
  */
 public with sharing class LifecycleProcessSelector implements ISelector, ILifecycleProcessSelector {
   /** Objeto consultado por este selector. */
   public Schema.SObjectType getSObjectType() {
-    return Lifecycle_Process__mdt.SObjectType;
+    return LifecycleProcess__mdt.SObjectType;
   }
 
   /** Devolve as versões com os IDs informados. */
@@ -15,25 +15,25 @@ public with sharing class LifecycleProcessSelector implements ISelector, ILifecy
         DeveloperName,
         Process__c,
         Version__c,
-        Is_Active__c,
+        IsActive__c,
         Configuration__c
-      FROM Lifecycle_Process__mdt
+      FROM LifecycleProcess__mdt
       WHERE Id IN :recordIds
       WITH USER_MODE
     ];
   }
 
   /** Devolve todas as versões do processo, ativas ou não. */
-  public List<Lifecycle_Process__mdt> selectByProcess(String processName) {
+  public List<LifecycleProcess__mdt> selectByProcess(String processName) {
     return [
       SELECT
         Id,
         DeveloperName,
         Process__c,
         Version__c,
-        Is_Active__c,
+        IsActive__c,
         Configuration__c
-      FROM Lifecycle_Process__mdt
+      FROM LifecycleProcess__mdt
       WHERE Process__c = :processName
       WITH USER_MODE
     ];
