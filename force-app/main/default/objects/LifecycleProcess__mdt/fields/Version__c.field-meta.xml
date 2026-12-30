@@ -2,11 +2,11 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Version__c</fullName>
     <description
-  >Número inteiro da versão do processo. Para mudar o processo, crie um novo registro com o próximo número, sem editar nem apagar versões em uso. Não repita o número no mesmo processo.</description>
+  >Whole number of the process version. To change the process, create a new record with the next number, without editing or deleting versions in use. Do not repeat a number within the same process.</description>
     <fieldManageability>DeveloperControlled</fieldManageability>
     <inlineHelpText
-  >Para mudar o processo, crie um novo registro com o próximo número. Não edite nem apague versões em uso.</inlineHelpText>
-    <label>Versão</label>
+  >To change the process, create a new record with the next number. Do not edit or delete versions in use.</inlineHelpText>
+    <label>Version</label>
     <precision>4</precision>
     <required>true</required>
     <scale>0</scale>

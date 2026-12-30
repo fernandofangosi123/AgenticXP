@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
     <description
-  >Configuração dos processos de Lifecycle. Cada registro é uma versão de um processo. Para mudar um processo, crie um registro com a próxima versão: não edite nem apague versões em uso, porque os Lifecycles em andamento continuam na versão em que nasceram.</description>
-    <label>Processo de Lifecycle</label>
-    <pluralLabel>Processos de Lifecycle</pluralLabel>
+  >Configuration of Lifecycle processes. Each record is one version of a process. To change a process, create a record with the next version: do not edit or delete versions in use, because Lifecycles in progress stay on the version they started with.</description>
+    <label>Lifecycle Process</label>
+    <pluralLabel>Lifecycle Processes</pluralLabel>
     <visibility>Public</visibility>
 </CustomObject>

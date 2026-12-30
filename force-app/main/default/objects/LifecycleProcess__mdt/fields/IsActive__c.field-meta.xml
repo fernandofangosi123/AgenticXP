@@ -3,10 +3,10 @@
     <fullName>IsActive__c</fullName>
     <defaultValue>false</defaultValue>
     <description
-  >Indica a versão usada nos novos Lifecycles. Mantenha só uma versão ativa por processo: ao ativar a nova, desative a anterior, sem apagá-la. Os Lifecycles em andamento continuam na versão em que nasceram.</description>
+  >Indicates the version used for new Lifecycles. Keep only one active version per process: when activating the new one, deactivate the previous one without deleting it. Lifecycles in progress stay on the version they started with.</description>
     <fieldManageability>DeveloperControlled</fieldManageability>
     <inlineHelpText
-  >Marque só uma versão por processo. Ao ativar a nova, desative a anterior, mas não a apague: registros em andamento ainda a usam.</inlineHelpText>
-    <label>Ativo</label>
+  >Select only one version per process. When activating the new one, deactivate the previous one but do not delete it: records in progress still use it.</inlineHelpText>
+    <label>Active</label>
     <type>Checkbox</type>
 </CustomField>

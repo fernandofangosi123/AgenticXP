@@ -17,7 +17,7 @@
         <name>LifecycleProcess__mdt</name>
     </customMetadataTypeAccesses>
     <description
-  >Permite ler a configuração dos processos de Lifecycle. Não permite criar nem alterar versões.</description>
+  >Allows reading the Lifecycle process configuration. Does not allow creating or changing versions.</description>
     <hasActivationRequired>false</hasActivationRequired>
-    <label>Lifecycle: leitura da configuração</label>
+    <label>Lifecycle Configuration Read</label>
 </PermissionSet>

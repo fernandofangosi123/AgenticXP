@@ -106,8 +106,8 @@ private class LifecycleProcessServiceTest {
       }
     );
     Map<Integer, String> expectedByVersion = new Map<Integer, String>{
-      1 => 'mais de um registro com a versão 1',
-      9 => 'A versão 9 do processo "Sales" não existe'
+      1 => 'more than one record with version 1',
+      9 => 'Version 9 of process "Sales" does not exist'
     };
     for (Integer versionNumber : expectedByVersion.keySet()) {
       try {
@@ -126,7 +126,7 @@ private class LifecycleProcessServiceTest {
   static void noActiveVersionFails() {
     assertActiveFails(
       new List<LifecycleProcess__mdt>{ version(1, false, VALID_JSON) },
-      new List<String>{ 'não tem versão ativa' }
+      new List<String>{ 'has no active version' }
     );
   }
 
@@ -137,19 +137,19 @@ private class LifecycleProcessServiceTest {
         version(1, true, VALID_JSON),
         version(2, true, VALID_JSON)
       },
-      new List<String>{ 'mais de uma versão ativa', 'Sales_v1, Sales_v2' }
+      new List<String>{ 'more than one active version', 'Sales_v1, Sales_v2' }
     );
   }
 
   @IsTest
   static void invalidJsonFails() {
-    assertJsonFails(null, new List<String>{ 'está vazio' });
-    assertJsonFails('{"stages":', new List<String>{ 'JSON é inválido' });
-    assertJsonFails('{"stages":[null]}', new List<String>{ 'JSON é inválido' });
-    assertJsonFails('[]', new List<String>{ 'JSON é inválido' });
+    assertJsonFails(null, new List<String>{ 'is empty' });
+    assertJsonFails('{"stages":', new List<String>{ 'JSON is invalid' });
+    assertJsonFails('{"stages":[null]}', new List<String>{ 'JSON is invalid' });
+    assertJsonFails('[]', new List<String>{ 'JSON is invalid' });
     assertJsonFails(
-      '{"stages":[{"key":"a","blockOnPending":"talvez"}]}',
-      new List<String>{ 'JSON é inválido' }
+      '{"stages":[{"key":"a","blockOnPending":"maybe"}]}',
+      new List<String>{ 'JSON is invalid' }
     );
   }
 
@@ -158,7 +158,7 @@ private class LifecycleProcessServiceTest {
     for (
       String configuration : new List<String>{ 'null', '{}', '{"stages":[]}' }
     ) {
-      assertJsonFails(configuration, new List<String>{ 'nenhum stage' });
+      assertJsonFails(configuration, new List<String>{ 'no stage is defined' });
     }
   }
 
@@ -167,12 +167,12 @@ private class LifecycleProcessServiceTest {
     assertJsonFails(
       '{"stages":[{"key":"a","fields":[{"apiName":"Account.Name"},{"apiName":"Nope__c"},{}]},{"key":"a"},{"label":"C"}]}',
       new List<String>{
-        'Processo "Sales", versão 1',
-        '"Account.Name" no stage "a" é de relacionamento',
-        '"Nope__c" no stage "a" não existe no objeto Opportunity',
-        'sem "apiName" no stage "a"',
-        'A key "a" está repetida',
-        'posição 3 está sem "key"'
+        'Process "Sales", version 1',
+        '"Account.Name" in stage "a" is a relationship field',
+        '"Nope__c" in stage "a" does not exist on object Opportunity',
+        'without "apiName" in stage "a"',
+        'The key "a" is repeated',
+        'position 3 has no "key"'
       }
     );
   }
