@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>CloseWithOpenLifecycle</name>
+    </customPermissions>
+    <description
+  >Allows closing records while their Lifecycle is still open, which cancels the Lifecycle. Assign it only to people or integrations that need this exception.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Lifecycle Closure Override</label>
+</PermissionSet>

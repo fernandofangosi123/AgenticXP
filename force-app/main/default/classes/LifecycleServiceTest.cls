@@ -311,6 +311,11 @@ private with sharing class LifecycleServiceTest {
     Case record = new Case();
     insert as system record;
     LifecycleState beforeClosing = openOne(record.Id, new ProcessStub());
+    // An open Lifecycle would block the closure.
+    update as system new Lifecycle__c(
+      Id = beforeClosing.lifecycleId,
+      Status__c = 'Completed'
+    );
     record.Status = [
       SELECT ApiName
       FROM CaseStatus
