@@ -25,4 +25,31 @@ public class LifecycleState {
   /** Aviso para mostrar na página, ou nulo. */
   @AuraEnabled
   public String warning;
+  /** Stages da versão gravada, na ordem do processo; vazio quando não há Lifecycle. */
+  @AuraEnabled
+  public List<StageView> stages = new List<StageView>();
+  /** Erro de configuração do processo, ou nulo. Quando preenchido, os demais dados ficam vazios. */
+  @AuraEnabled
+  public String configurationError;
+
+  /** Stage como mostrado ao usuário. */
+  public class StageView {
+    @AuraEnabled
+    public String key;
+    @AuraEnabled
+    public String label;
+    @AuraEnabled
+    public String icon;
+    /** Só os campos que o usuário pode ler. */
+    @AuraEnabled
+    public List<FieldView> fields = new List<FieldView>();
+  }
+
+  /** Campo mostrado em um stage. */
+  public class FieldView {
+    @AuraEnabled
+    public String apiName;
+    @AuraEnabled
+    public Boolean required;
+  }
 }

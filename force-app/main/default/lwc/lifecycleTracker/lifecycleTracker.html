@@ -1,0 +1,152 @@
+<template>
+  <lightning-card title={labels.title} icon-name="standard:stage">
+    <div class="slds-card__body_inner">
+      <template lwc:if={isLoading}>
+        <div class="slds-is-relative slds-p-vertical_xx-large">
+          <lightning-spinner
+            alternative-text={labels.loading}
+            size="small"
+          ></lightning-spinner>
+        </div>
+      </template>
+
+      <template lwc:elseif={errorMessage}>
+        <div role="alert" data-id="error">
+          <p class="slds-text-heading_small">
+            <lightning-icon
+              icon-name="utility:error"
+              variant="error"
+              size="x-small"
+              class="slds-m-right_x-small"
+            ></lightning-icon
+            >{labels.errorTitle}
+          </p>
+          <p class="slds-m-vertical_small">{errorMessage}</p>
+          <lightning-button
+            label={labels.retry}
+            onclick={load}
+          ></lightning-button>
+        </div>
+      </template>
+
+      <template lwc:elseif={configurationError}>
+        <div role="alert" data-id="configuration-error">
+          <p class="slds-text-heading_small">
+            <lightning-icon
+              icon-name="utility:settings"
+              size="x-small"
+              class="slds-m-right_x-small"
+            ></lightning-icon
+            >{labels.configurationErrorTitle}
+          </p>
+          <p class="slds-m-top_small">{labels.configurationErrorHelp}</p>
+          <p>{configurationError}</p>
+        </div>
+      </template>
+
+      <template lwc:elseif={isClosedWithoutLifecycle}>
+        <p data-id="closed-record">{labels.closedRecordMessage}</p>
+      </template>
+
+      <template lwc:else>
+        <p lwc:if={isCompleted} class="slds-m-bottom_small" data-id="completed">
+          <lightning-icon
+            icon-name="utility:success"
+            variant="success"
+            size="x-small"
+            class="slds-m-right_x-small"
+          ></lightning-icon
+          >{labels.completedMessage}
+        </p>
+        <p
+          lwc:elseif={isCancelled}
+          class="slds-m-bottom_small"
+          data-id="cancelled"
+        >
+          <lightning-icon
+            icon-name="utility:ban"
+            size="x-small"
+            class="slds-m-right_x-small"
+          ></lightning-icon
+          >{labels.cancelledMessage}
+        </p>
+        <p
+          lwc:if={lifecycle.warning}
+          class="slds-m-bottom_small"
+          data-id="warning"
+        >
+          <lightning-icon
+            icon-name="utility:warning"
+            variant="warning"
+            size="x-small"
+            class="slds-m-right_x-small"
+          ></lightning-icon
+          >{lifecycle.warning}
+        </p>
+
+        <div
+          class="path"
+          role="tablist"
+          aria-label={labels.stages}
+          onkeydown={handleKeydown}
+        >
+          <template for:each={stages} for:item="stage">
+            <button
+              key={stage.key}
+              id={stage.tabId}
+              type="button"
+              role="tab"
+              class={stage.className}
+              data-index={stage.index}
+              tabindex={stage.tabIndex}
+              aria-selected={stage.ariaSelected}
+              aria-current={stage.ariaCurrent}
+              aria-controls="panel"
+              onclick={handleStageClick}
+            >
+              <lightning-icon
+                icon-name={stage.icon}
+                size="small"
+              ></lightning-icon>
+              <span class="stage-label">{stage.label}</span>
+              <span class="slds-text-body_small">
+                <lightning-icon
+                  icon-name={stage.situationIcon}
+                  size="xx-small"
+                  class="slds-m-right_xx-small"
+                ></lightning-icon
+                >{stage.situationLabel}
+              </span>
+              <span
+                lwc:if={stage.pendingLabel}
+                class="slds-text-body_small"
+                data-id="pending"
+              >
+                <lightning-icon
+                  icon-name="utility:warning"
+                  variant="warning"
+                  size="xx-small"
+                  class="slds-m-right_xx-small"
+                ></lightning-icon
+                >{stage.pendingLabel}
+              </span>
+            </button>
+          </template>
+        </div>
+
+        <div
+          id="panel"
+          role="tabpanel"
+          class="slds-p-top_medium"
+          aria-labelledby={selectedTabId}
+        >
+          <c-lifecycle-stage-panel
+            record-id={recordId}
+            object-api-name={objectApiName}
+            stage={selectedStage}
+          ></c-lifecycle-stage-panel>
+        </div>
+      </template>
+    </div>
+  </lightning-card>
+</template>

@@ -2,11 +2,15 @@
 private class LifecycleControllerTest {
   private class ServiceStub implements ILifecycleService {
     private Exception error;
+    private Boolean savesBeforeFailing = false;
 
     public Map<Id, LifecycleState> getOrCreate(
       Set<Id> recordIds,
       String processName
     ) {
+      if (savesBeforeFailing) {
+        insert as system new Account(Name = 'Saved before failing');
+      }
       if (error != null) {
         throw error;
       }
@@ -85,8 +89,36 @@ private class LifecycleControllerTest {
     LifecycleController.service = stub;
     stub.error = new LifecycleAccessException('No access');
     assertOpenFails(UserInfo.getUserId(), 'Sales', 'No access');
+  }
+
+  @IsTest
+  static void configurationErrorIsReturnedInTheState() {
+    ServiceStub stub = new ServiceStub();
     stub.error = new LifecycleConfigException('Bad configuration');
-    assertOpenFails(UserInfo.getUserId(), 'Sales', 'Bad configuration');
+    LifecycleController.service = stub;
+    Id recordId = UserInfo.getUserId();
+    LifecycleState state = LifecycleController.openRecord(recordId, 'Sales');
+    Assert.areEqual(
+      'Bad configuration',
+      state.configurationError,
+      'Unexpected message'
+    );
+    Assert.areEqual(recordId, state.recordId, 'Unexpected record');
+    Assert.isTrue(state.stages.isEmpty(), 'There must be no stages');
+  }
+
+  @IsTest
+  static void configurationErrorUndoesWhatWasSaved() {
+    ServiceStub stub = new ServiceStub();
+    stub.error = new LifecycleConfigException('Bad configuration');
+    stub.savesBeforeFailing = true;
+    LifecycleController.service = stub;
+    LifecycleController.openRecord(UserInfo.getUserId(), 'Sales');
+    Assert.areEqual(
+      0,
+      [SELECT COUNT() FROM Account WITH SYSTEM_MODE],
+      'The saved record must be rolled back'
+    );
   }
 
   @IsTest

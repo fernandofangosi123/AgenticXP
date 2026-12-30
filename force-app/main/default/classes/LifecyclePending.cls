@@ -8,10 +8,13 @@ public class LifecyclePending {
   /** Aviso genérico quando falta algum campo que o usuário não pode ler, ou nulo. */
   @AuraEnabled
   public String hiddenFieldWarning;
+  /** Total de pendências, inclusive as de campos que o usuário não pode ler. */
+  @AuraEnabled
+  public Integer total = 0;
 
   /** Indica se há qualquer pendência, visível ou não. */
   public Boolean hasAny() {
-    return !fields.isEmpty() || hiddenFieldWarning != null;
+    return total > 0;
   }
 
   /** Campo pendente visível para o usuário. */

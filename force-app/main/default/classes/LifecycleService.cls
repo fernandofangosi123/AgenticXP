@@ -44,8 +44,13 @@ public with sharing class LifecycleService implements ILifecycleService {
 
     addExisting(states, recordIds, processName);
     addMissing(states, recordIds, processName, sourceSelector);
-    List<LifecycleState> openStates = onlyOpen(states.values());
-    addPending(openStates, loadConfigs(openStates, objectType), objectType);
+    List<LifecycleState> tracked = onlyWithLifecycle(states.values());
+    Map<String, LifecycleProcessConfig> configs = loadConfigs(
+      tracked,
+      objectType
+    );
+    addStages(tracked, configs, objectType);
+    addPending(onlyOpen(tracked), configs, objectType);
     return states;
   }
 
@@ -76,6 +81,7 @@ public with sharing class LifecycleService implements ILifecycleService {
     requireNoBlockingPending(states.values(), configs);
 
     moveToNextStage(states.values(), configs);
+    addStages(states.values(), configs, objectType);
     addPending(onlyOpen(states.values()), configs, objectType);
     return states;
   }
@@ -237,6 +243,16 @@ public with sharing class LifecycleService implements ILifecycleService {
     return openStates;
   }
 
+  private List<LifecycleState> onlyWithLifecycle(List<LifecycleState> states) {
+    List<LifecycleState> tracked = new List<LifecycleState>();
+    for (LifecycleState state : states) {
+      if (!state.isClosedWithoutLifecycle) {
+        tracked.add(state);
+      }
+    }
+    return tracked;
+  }
+
   private Map<String, LifecycleProcessConfig> loadConfigs(
     List<LifecycleState> states,
     Schema.SObjectType objectType
@@ -252,6 +268,56 @@ public with sharing class LifecycleService implements ILifecycleService {
       versionsByProcess.get(state.processName).add(state.version);
     }
     return processService.getVersions(versionsByProcess, objectType);
+  }
+
+  // Registros na mesma versão compartilham a mesma lista de stages.
+  private void addStages(
+    List<LifecycleState> states,
+    Map<String, LifecycleProcessConfig> configs,
+    Schema.SObjectType objectType
+  ) {
+    Map<String, List<LifecycleState.StageView>> stagesByConfig = new Map<String, List<LifecycleState.StageView>>();
+    for (LifecycleState state : states) {
+      requireCurrentStage(state, configs);
+      String key = LifecycleProcessConfig.keyOf(
+        state.processName,
+        state.version
+      );
+      if (!stagesByConfig.containsKey(key)) {
+        stagesByConfig.put(key, toStageViews(configs.get(key), objectType));
+      }
+      state.stages = stagesByConfig.get(key);
+    }
+  }
+
+  // O nome de um campo sem acesso de leitura nunca sai do servidor.
+  private List<LifecycleState.StageView> toStageViews(
+    LifecycleProcessConfig config,
+    Schema.SObjectType objectType
+  ) {
+    Map<String, Schema.SObjectField> objectFields = objectType.getDescribe()
+      .fields.getMap();
+    List<LifecycleState.StageView> views = new List<LifecycleState.StageView>();
+    for (LifecycleProcessConfig.Stage stage : config.stages) {
+      LifecycleState.StageView view = new LifecycleState.StageView();
+      view.key = stage.key;
+      view.label = stage.label;
+      view.icon = stage.icon;
+      for (LifecycleProcessConfig.StageField field : stage.fields) {
+        Schema.DescribeFieldResult fieldDescribe = objectFields.get(
+            field.apiName.toLowerCase()
+          )
+          .getDescribe();
+        if (fieldDescribe.isAccessible()) {
+          LifecycleState.FieldView fieldView = new LifecycleState.FieldView();
+          fieldView.apiName = fieldDescribe.getName();
+          fieldView.required = field.required;
+          view.fields.add(fieldView);
+        }
+      }
+      views.add(view);
+    }
+    return views;
   }
 
   private void addPending(

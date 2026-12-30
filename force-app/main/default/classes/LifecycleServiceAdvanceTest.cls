@@ -153,6 +153,7 @@ private with sharing class LifecycleServiceAdvanceTest {
 
     Assert.areEqual('second', state.currentStageKey, 'Must return next stage');
     Assert.areEqual('Open', state.status, 'Must remain open');
+    Assert.areEqual(3, state.stages.size(), 'Must return the stages');
     Assert.areEqual(
       'Site',
       state.pending.fields[0].apiName,
