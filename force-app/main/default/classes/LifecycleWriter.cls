@@ -1,10 +1,13 @@
 /**
- * Grava Lifecycles novos com a primeira passagem do histórico.
+ * Grava os Lifecycles junto com as passagens do histórico.
  *
- * Usa without sharing e system mode porque os usuários comuns só têm leitura desses objetos, e quem
- * só lê o registro de origem também provoca a criação. Quem chama deve conferir antes a leitura.
+ * Usa without sharing e system mode porque os usuários comuns não editam esses objetos, e o Lifecycle
+ * pertence a quem abriu o registro primeiro. Quem chama deve conferir antes o acesso ao registro de
+ * origem: leitura para criar e edição para avançar.
  */
 public without sharing class LifecycleWriter {
+  private static final String STATUS_OPEN = 'Open';
+
   /**
    * Insere os Lifecycles. Ignora os registros que já ganharam um Lifecycle em outra transação: eles
    * ficam sem ID. Qualquer outro erro desfaz toda a gravação.
@@ -20,7 +23,13 @@ public without sharing class LifecycleWriter {
       );
       for (Integer i = 0; i < results.size(); i++) {
         if (results[i].isSuccess()) {
-          entries.add(firstEntry(results[i].getId(), lifecycles[i]));
+          entries.add(
+            newEntry(
+              results[i].getId(),
+              lifecycles[i].CurrentStageKey__c,
+              System.now()
+            )
+          );
         } else {
           requireDuplicate(results[i]);
         }
@@ -32,14 +41,51 @@ public without sharing class LifecycleWriter {
     }
   }
 
-  private LifecycleStageHistory__c firstEntry(
+  /**
+   * Fecha as passagens abertas e grava o novo stage e a nova situação dos Lifecycles. Os que continuam
+   * em aberto ganham a passagem do novo stage. Qualquer erro desfaz toda a gravação.
+   */
+  public void advance(
+    List<Lifecycle__c> lifecycles,
+    List<LifecycleStageHistory__c> openEntries
+  ) {
+    Datetime movedAt = System.now();
+    List<LifecycleStageHistory__c> closedEntries = new List<LifecycleStageHistory__c>();
+    for (LifecycleStageHistory__c entry : openEntries) {
+      closedEntries.add(
+        new LifecycleStageHistory__c(Id = entry.Id, ExitedAt__c = movedAt)
+      );
+    }
+    List<LifecycleStageHistory__c> nextEntries = new List<LifecycleStageHistory__c>();
+    for (Lifecycle__c lifecycle : lifecycles) {
+      if (lifecycle.Status__c == STATUS_OPEN) {
+        nextEntries.add(
+          newEntry(lifecycle.Id, lifecycle.CurrentStageKey__c, movedAt)
+        );
+      }
+    }
+
+    Savepoint beforeAdvance = Database.setSavepoint();
+    try {
+      // Nesta ordem: a regra SingleOpenStage recusa duas passagens abertas.
+      update as system closedEntries;
+      insert as system nextEntries;
+      update as system lifecycles;
+    } catch (Exception e) {
+      Database.rollback(beforeAdvance);
+      throw e;
+    }
+  }
+
+  private LifecycleStageHistory__c newEntry(
     Id lifecycleId,
-    Lifecycle__c lifecycle
+    String stageKey,
+    Datetime enteredAt
   ) {
     return new LifecycleStageHistory__c(
       Lifecycle__c = lifecycleId,
-      StageKey__c = lifecycle.CurrentStageKey__c,
-      EnteredAt__c = System.now(),
+      StageKey__c = stageKey,
+      EnteredAt__c = enteredAt,
       EnteredBy__c = UserInfo.getUserId()
     );
   }

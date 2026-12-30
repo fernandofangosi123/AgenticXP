@@ -1,8 +1,9 @@
 /**
- * Devolve o Lifecycle dos registros e o cria na primeira abertura.
+ * Devolve o Lifecycle dos registros, cria-o na primeira abertura e o avança entre os stages.
  */
 public with sharing class LifecycleService implements ILifecycleService {
   private static final String STATUS_OPEN = 'Open';
+  private static final String STATUS_COMPLETED = 'Completed';
 
   private final ILifecycleSelector selector;
   private final ILifecycleProcessService processService;
@@ -43,8 +44,159 @@ public with sharing class LifecycleService implements ILifecycleService {
 
     addExisting(states, recordIds, processName);
     addMissing(states, recordIds, processName, sourceSelector);
-    addPending(states.values(), objectType);
+    List<LifecycleState> openStates = onlyOpen(states.values());
+    addPending(openStates, loadConfigs(openStates, objectType), objectType);
     return states;
+  }
+
+  /** Avança cada Lifecycle para o próximo stage, ou o conclui se estiver no último. */
+  public Map<Id, LifecycleState> advance(
+    Map<Id, String> expectedStageByRecordId,
+    String processName
+  ) {
+    Map<Id, LifecycleState> states = new Map<Id, LifecycleState>();
+    if (expectedStageByRecordId.isEmpty()) {
+      return states;
+    }
+    Set<Id> recordIds = expectedStageByRecordId.keySet();
+    Schema.SObjectType objectType = requireSingleType(recordIds);
+    requireEditAccess(recordIds, objectType);
+
+    // A trava vem antes das checagens: quem espera por ela já encontra o stage novo.
+    for (Lifecycle__c lifecycle : lockLifecycles(recordIds)) {
+      LifecycleState state = toState(lifecycle, processName);
+      states.put(state.recordId, state);
+    }
+    requireExpectedStage(states, expectedStageByRecordId);
+    Map<String, LifecycleProcessConfig> configs = loadConfigs(
+      states.values(),
+      objectType
+    );
+    addPending(states.values(), configs, objectType);
+    requireNoBlockingPending(states.values(), configs);
+
+    moveToNextStage(states.values(), configs);
+    addPending(onlyOpen(states.values()), configs, objectType);
+    return states;
+  }
+
+  private void requireEditAccess(
+    Set<Id> recordIds,
+    Schema.SObjectType objectType
+  ) {
+    Set<Id> editableIds = new SourceRecordSelector(objectType)
+      .selectEditableIds(recordIds);
+    if (!editableIds.containsAll(recordIds)) {
+      throw new LifecycleAccessException(
+        'The record does not exist or you do not have access to edit it.'
+      );
+    }
+  }
+
+  private List<Lifecycle__c> lockLifecycles(Set<Id> recordIds) {
+    try {
+      return selector.selectByRecordIdsForUpdate(recordIds);
+    } catch (QueryException e) {
+      throw new LifecycleAdvanceException(
+        'Someone else is updating this Lifecycle. Try again.',
+        e
+      );
+    }
+  }
+
+  private void requireExpectedStage(
+    Map<Id, LifecycleState> states,
+    Map<Id, String> expectedStageByRecordId
+  ) {
+    for (Id recordId : expectedStageByRecordId.keySet()) {
+      LifecycleState state = states.get(recordId);
+      if (state == null) {
+        throw new LifecycleAdvanceException('This record has no Lifecycle.');
+      }
+      if (state.status != STATUS_OPEN) {
+        throw new LifecycleAdvanceException(
+          'This Lifecycle is already closed and cannot be changed.'
+        );
+      }
+      if (
+        !state.currentStageKey.equals(expectedStageByRecordId.get(recordId))
+      ) {
+        throw new LifecycleAdvanceException(
+          'The stage has changed since you opened this page. Refresh it to see the current stage.'
+        );
+      }
+    }
+  }
+
+  private void requireNoBlockingPending(
+    List<LifecycleState> states,
+    Map<String, LifecycleProcessConfig> configs
+  ) {
+    for (LifecycleState state : states) {
+      if (
+        state.pending.hasAny() &&
+        requireCurrentStage(state, configs).blockOnPending
+      ) {
+        throw new LifecycleAdvanceException(
+          'Complete the pending required fields before moving forward.'
+        );
+      }
+    }
+  }
+
+  // Grava o avanço e atualiza os estados recebidos.
+  private void moveToNextStage(
+    List<LifecycleState> states,
+    Map<String, LifecycleProcessConfig> configs
+  ) {
+    List<LifecycleStageHistory__c> openEntries = requireOpenEntries(states);
+    List<Lifecycle__c> lifecycles = new List<Lifecycle__c>();
+    for (LifecycleState state : states) {
+      LifecycleProcessConfig.Stage next = configOf(state, configs)
+        .getNextStage(requireCurrentStage(state, configs));
+      if (next == null) {
+        state.status = STATUS_COMPLETED;
+        state.pending = null;
+      } else {
+        state.currentStageKey = next.key;
+      }
+      lifecycles.add(
+        new Lifecycle__c(
+          Id = state.lifecycleId,
+          CurrentStageKey__c = state.currentStageKey,
+          Status__c = state.status
+        )
+      );
+    }
+    new LifecycleWriter().advance(lifecycles, openEntries);
+  }
+
+  // Um histórico que não corresponde ao stage atual foi alterado fora do processo.
+  private List<LifecycleStageHistory__c> requireOpenEntries(
+    List<LifecycleState> states
+  ) {
+    Set<Id> lifecycleIds = new Set<Id>();
+    for (LifecycleState state : states) {
+      lifecycleIds.add(state.lifecycleId);
+    }
+    List<LifecycleStageHistory__c> entries = new LifecycleStageHistorySelector()
+      .selectOpenByLifecycleIds(lifecycleIds);
+    Map<Id, String> openStageByLifecycleId = new Map<Id, String>();
+    for (LifecycleStageHistory__c entry : entries) {
+      openStageByLifecycleId.put(entry.Lifecycle__c, entry.StageKey__c);
+    }
+    for (LifecycleState state : states) {
+      if (
+        !state.currentStageKey.equals(
+          openStageByLifecycleId.get(state.lifecycleId)
+        )
+      ) {
+        throw new LifecycleAdvanceException(
+          'The stage history does not match the current stage. Contact your administrator.'
+        );
+      }
+    }
+    return entries;
   }
 
   private void addMissing(
@@ -75,30 +227,41 @@ public with sharing class LifecycleService implements ILifecycleService {
   }
 
   // Só um Lifecycle em aberto tem pendências: os demais não mudam mais.
-  private void addPending(
+  private List<LifecycleState> onlyOpen(List<LifecycleState> states) {
+    List<LifecycleState> openStates = new List<LifecycleState>();
+    for (LifecycleState state : states) {
+      if (state.status == STATUS_OPEN) {
+        openStates.add(state);
+      }
+    }
+    return openStates;
+  }
+
+  private Map<String, LifecycleProcessConfig> loadConfigs(
     List<LifecycleState> states,
     Schema.SObjectType objectType
   ) {
-    List<LifecycleState> openStates = new List<LifecycleState>();
+    if (states.isEmpty()) {
+      return new Map<String, LifecycleProcessConfig>();
+    }
     Map<String, Set<Integer>> versionsByProcess = new Map<String, Set<Integer>>();
     for (LifecycleState state : states) {
-      if (state.status != STATUS_OPEN) {
-        continue;
-      }
-      openStates.add(state);
       if (!versionsByProcess.containsKey(state.processName)) {
         versionsByProcess.put(state.processName, new Set<Integer>());
       }
       versionsByProcess.get(state.processName).add(state.version);
     }
+    return processService.getVersions(versionsByProcess, objectType);
+  }
+
+  private void addPending(
+    List<LifecycleState> openStates,
+    Map<String, LifecycleProcessConfig> configs,
+    Schema.SObjectType objectType
+  ) {
     if (openStates.isEmpty()) {
       return;
     }
-
-    Map<String, LifecycleProcessConfig> configs = processService.getVersions(
-      versionsByProcess,
-      objectType
-    );
     Map<Id, LifecycleProcessConfig.Stage> stageByRecordId = new Map<Id, LifecycleProcessConfig.Stage>();
     for (LifecycleState state : openStates) {
       stageByRecordId.put(state.recordId, requireCurrentStage(state, configs));
@@ -112,13 +275,20 @@ public with sharing class LifecycleService implements ILifecycleService {
     }
   }
 
+  private LifecycleProcessConfig configOf(
+    LifecycleState state,
+    Map<String, LifecycleProcessConfig> configs
+  ) {
+    return configs.get(
+      LifecycleProcessConfig.keyOf(state.processName, state.version)
+    );
+  }
+
   private LifecycleProcessConfig.Stage requireCurrentStage(
     LifecycleState state,
     Map<String, LifecycleProcessConfig> configs
   ) {
-    LifecycleProcessConfig.Stage stage = configs.get(
-        LifecycleProcessConfig.keyOf(state.processName, state.version)
-      )
+    LifecycleProcessConfig.Stage stage = configOf(state, configs)
       .getStage(state.currentStageKey);
     if (stage == null) {
       throw new LifecycleConfigException(

@@ -19,6 +19,35 @@ private class LifecycleControllerTest {
       }
       return states;
     }
+
+    public Map<Id, LifecycleState> advance(
+      Map<Id, String> expectedStageByRecordId,
+      String processName
+    ) {
+      Map<Id, LifecycleState> states = getOrCreate(
+        expectedStageByRecordId.keySet(),
+        processName
+      );
+      for (LifecycleState state : states.values()) {
+        state.currentStageKey =
+          'after ' + expectedStageByRecordId.get(state.recordId);
+      }
+      return states;
+    }
+  }
+
+  private static void assertAdvanceFails(
+    Id recordId,
+    String processName,
+    String stageKey,
+    String expected
+  ) {
+    try {
+      LifecycleController.advanceStage(recordId, processName, stageKey);
+      Assert.fail('Expected AuraHandledException');
+    } catch (AuraHandledException e) {
+      Assert.areEqual(expected, e.getMessage(), 'Unexpected message');
+    }
   }
 
   private static void assertOpenFails(
@@ -69,6 +98,47 @@ private class LifecycleControllerTest {
       UserInfo.getUserId(),
       'Sales',
       'The Lifecycle could not be loaded. Contact your administrator.'
+    );
+  }
+
+  @IsTest
+  static void advanceReturnsTheNewState() {
+    LifecycleController.service = new ServiceStub();
+    Id recordId = UserInfo.getUserId();
+    LifecycleState state = LifecycleController.advanceStage(
+      recordId,
+      'Sales',
+      'first'
+    );
+    Assert.areEqual(recordId, state.recordId, 'Unexpected record');
+    Assert.areEqual('after first', state.currentStageKey, 'Unexpected stage');
+  }
+
+  @IsTest
+  static void advanceRejectsMissingInput() {
+    String expected = 'Enter the record, the process name and the current stage.';
+    assertAdvanceFails(null, 'Sales', 'first', expected);
+    assertAdvanceFails(UserInfo.getUserId(), ' ', 'first', expected);
+    assertAdvanceFails(UserInfo.getUserId(), 'Sales', ' ', expected);
+  }
+
+  @IsTest
+  static void advanceShowsOnlyMessagesForTheUser() {
+    ServiceStub stub = new ServiceStub();
+    LifecycleController.service = stub;
+    stub.error = new LifecycleAdvanceException('Pending fields');
+    assertAdvanceFails(
+      UserInfo.getUserId(),
+      'Sales',
+      'first',
+      'Pending fields'
+    );
+    stub.error = new LifecycleException('Internal details');
+    assertAdvanceFails(
+      UserInfo.getUserId(),
+      'Sales',
+      'first',
+      'The stage could not be changed. Contact your administrator.'
     );
   }
 }

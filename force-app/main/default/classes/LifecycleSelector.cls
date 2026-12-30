@@ -30,10 +30,7 @@ public without sharing class LifecycleSelector implements ISelector, ILifecycleS
 
   /** Devolve os Lifecycles dos registros de origem, em system mode. */
   public List<Lifecycle__c> selectByRecordIds(Set<Id> recordIds) {
-    Set<String> textIds = new Set<String>();
-    for (Id recordId : recordIds) {
-      textIds.add(recordId);
-    }
+    Set<String> textIds = toText(recordIds);
     // System mode: o acesso é definido pela leitura do registro de origem, já conferida.
     return [
       SELECT
@@ -49,5 +46,34 @@ public without sharing class LifecycleSelector implements ISelector, ILifecycleS
       WHERE RecordId__c IN :textIds
       WITH SYSTEM_MODE
     ];
+  }
+
+  /** Devolve os Lifecycles dos registros de origem, em system mode, e os trava. */
+  public List<Lifecycle__c> selectByRecordIdsForUpdate(Set<Id> recordIds) {
+    Set<String> textIds = toText(recordIds);
+    // System mode: o acesso é definido pela edição do registro de origem, já conferida.
+    return [
+      SELECT
+        Id,
+        RecordId__c,
+        ObjectApiName__c,
+        ProcessKey__c,
+        ProcessVersion__c,
+        TotalStages__c,
+        CurrentStageKey__c,
+        Status__c
+      FROM Lifecycle__c
+      WHERE RecordId__c IN :textIds
+      WITH SYSTEM_MODE
+      FOR UPDATE
+    ];
+  }
+
+  private Set<String> toText(Set<Id> recordIds) {
+    Set<String> textIds = new Set<String>();
+    for (Id recordId : recordIds) {
+      textIds.add(recordId);
+    }
+    return textIds;
   }
 }
