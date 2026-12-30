@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomMetadata
+  xmlns="http://soap.sforce.com/2006/04/metadata"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+>
+    <label>Case Support V1</label>
+    <protected>false</protected>
+    <values>
+        <field>Process__c</field>
+        <value xsi:type="xsd:string">CaseSupport</value>
+    </values>
+    <values>
+        <field>Version__c</field>
+        <value xsi:type="xsd:double">1.0</value>
+    </values>
+    <values>
+        <field>IsActive__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Configuration__c</field>
+        <value xsi:type="xsd:string">{
+  "stages": [
+    {
+      "key": "triage",
+      "label": "Triage",
+      "icon": "standard:case",
+      "blockOnPending": true,
+      "fields": [
+        { "apiName": "Type", "required": true },
+        { "apiName": "Priority", "required": true },
+        { "apiName": "Origin", "required": true }
+      ]
+    },
+    {
+      "key": "investigation",
+      "label": "Investigation",
+      "icon": "standard:search",
+      "blockOnPending": true,
+      "fields": [
+        { "apiName": "ContactId", "required": true },
+        { "apiName": "Description", "required": true },
+        { "apiName": "AssetId", "required": false }
+      ]
+    },
+    {
+      "key": "resolution",
+      "label": "Resolution",
+      "icon": "standard:task",
+      "blockOnPending": true,
+      "fields": [
+        { "apiName": "Reason", "required": true },
+        { "apiName": "IsEscalated", "required": false }
+      ]
+    }
+  ]
+}</value>
+    </values>
+</CustomMetadata>
