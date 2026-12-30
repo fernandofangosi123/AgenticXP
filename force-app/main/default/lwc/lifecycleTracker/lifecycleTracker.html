@@ -98,6 +98,20 @@
           ></lightning-icon
           >{labels.refreshError}
         </p>
+        <p
+          lwc:if={advanceError}
+          role="alert"
+          class="slds-m-bottom_small"
+          data-id="advance-error"
+        >
+          <lightning-icon
+            icon-name="utility:error"
+            variant="error"
+            size="x-small"
+            class="slds-m-right_x-small"
+          ></lightning-icon
+          >{advanceError}
+        </p>
         <div
           class="path"
           role="tablist"
@@ -163,7 +177,10 @@
               stage={panel.stage}
               pending={panel.pending}
               is-editable={panel.isEditable}
-              onsaved={refresh}
+              is-last={panel.isLast}
+              is-advancing={isAdvancing}
+              onsaved={handleSaved}
+              onadvance={handleAdvance}
             ></c-lifecycle-stage-panel>
           </template>
         </div>

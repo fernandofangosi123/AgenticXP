@@ -41,6 +41,7 @@
         >
           <lightning-input-field
             field-name={field.apiName}
+            onchange={handleChange}
           ></lightning-input-field>
           <p
             lwc:if={field.required}
@@ -52,13 +53,23 @@
         </div>
       </template>
     </div>
-    <lightning-button
-      class="slds-m-top_medium slds-show"
-      type="submit"
-      variant="brand"
-      label={labels.save}
-      disabled={isSaving}
-    ></lightning-button>
+    <div class="slds-m-top_medium">
+      <lightning-button
+        type="submit"
+        variant="brand"
+        label={labels.save}
+        disabled={isSaveDisabled}
+        data-id="save"
+      ></lightning-button>
+      <lightning-button
+        lwc:if={isDirty}
+        class="slds-m-left_x-small"
+        label={labels.discard}
+        disabled={isSaveDisabled}
+        onclick={handleDiscard}
+        data-id="discard"
+      ></lightning-button>
+    </div>
   </lightning-record-edit-form>
 
   <lightning-record-view-form
@@ -79,4 +90,21 @@
       </template>
     </div>
   </lightning-record-view-form>
+
+  <div
+    lwc:if={isEditable}
+    class="slds-m-top_medium slds-p-top_medium slds-border_top"
+  >
+    <lightning-button
+      label={advanceLabel}
+      icon-name="utility:chevronright"
+      icon-position="right"
+      disabled={isAdvanceDisabled}
+      onclick={handleAdvance}
+      data-id="advance"
+    ></lightning-button>
+    <span lwc:if={blockReason} class="slds-m-left_small" data-id="block-reason"
+      >{blockReason}</span
+    >
+  </div>
 </template>

@@ -43,4 +43,16 @@
 <customLabels><label
     >Não foi possível atualizar o Lifecycle. Recarregue a página para ver a situação atual.</label><name
     >LifecycleRefreshError</name></customLabels>
+<customLabels><label>Avançar</label><name>LifecycleAdvance</name></customLabels>
+<customLabels><label>Concluir</label><name
+    >LifecycleComplete</name></customLabels>
+<customLabels><label>Descartar alterações</label><name
+    >LifecycleDiscard</name></customLabels>
+<customLabels><label
+    >Salve ou descarte as alterações antes de avançar.</label><name
+    >LifecycleUnsavedReason</name></customLabels>
+<customLabels><label>Preencha as pendências antes de avançar.</label><name
+    >LifecyclePendingReason</name></customLabels>
+<customLabels><label>Não foi possível mudar o stage.</label><name
+    >LifecycleAdvanceError</name></customLabels>
 </Translations>

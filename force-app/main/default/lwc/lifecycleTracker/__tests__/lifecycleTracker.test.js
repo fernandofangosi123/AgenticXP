@@ -1,10 +1,16 @@
 import { createElement } from "lwc";
 import LifecycleTracker from "c/lifecycleTracker";
 import { getRecord } from "lightning/uiRecordApi";
+import advanceStage from "@salesforce/apex/LifecycleController.advanceStage";
 import openRecord from "@salesforce/apex/LifecycleController.openRecord";
 
 jest.mock(
   "@salesforce/apex/LifecycleController.openRecord",
+  () => ({ default: jest.fn() }),
+  { virtual: true }
+);
+jest.mock(
+  "@salesforce/apex/LifecycleController.advanceStage",
   () => ({ default: jest.fn() }),
   { virtual: true }
 );
@@ -342,6 +348,101 @@ describe("c-lifecycle-tracker", () => {
     getRecord.error();
     await flush();
     expect(find(element, '[data-id="refresh-error"]')).not.toBeNull();
+  });
+
+  describe("advance", () => {
+    async function advance(element) {
+      visiblePanel(element).dispatchEvent(new CustomEvent("advance"));
+      await flush();
+    }
+
+    it("shows the new stage and moves the focus to it", async () => {
+      openRecord.mockResolvedValue(lifecycle());
+      advanceStage.mockResolvedValue(lifecycle({ currentStageKey: "third" }));
+      const element = await createTracker();
+      expect(visiblePanel(element).isLast).toBe(false);
+
+      await advance(element);
+
+      expect(advanceStage).toHaveBeenCalledWith({
+        recordId: RECORD_ID,
+        processName: "Sales",
+        expectedStageKey: "second"
+      });
+      expect(openRecord).toHaveBeenCalledTimes(1);
+      expect(shownStage(element)).toBe("third");
+      expect(visiblePanel(element).isLast).toBe(true);
+      expect(visiblePanel(element).isAdvancing).toBe(false);
+      expect(element.shadowRoot.activeElement).toBe(tabsOf(element)[2]);
+    });
+
+    it("shows the completed Lifecycle after the last stage", async () => {
+      openRecord.mockResolvedValue(lifecycle({ currentStageKey: "third" }));
+      advanceStage.mockResolvedValue(
+        lifecycle({
+          currentStageKey: "third",
+          status: "Completed",
+          pending: null
+        })
+      );
+      const element = await createTracker();
+      await advance(element);
+      expect(find(element, '[data-id="completed"]')).not.toBeNull();
+      expect(visiblePanel(element).isEditable).toBe(false);
+    });
+
+    it("disables the panel while advancing", async () => {
+      openRecord.mockResolvedValue(lifecycle());
+      advanceStage.mockReturnValue(new Promise(() => {}));
+      const element = await createTracker();
+      await advance(element);
+      expect(visiblePanel(element).isAdvancing).toBe(true);
+    });
+
+    it("warns and shows the current stage when someone else advanced", async () => {
+      openRecord.mockResolvedValueOnce(lifecycle());
+      openRecord.mockResolvedValueOnce(lifecycle({ currentStageKey: "third" }));
+      advanceStage.mockRejectedValue({ body: { message: "Already changed" } });
+      const element = await createTracker();
+
+      await advance(element);
+
+      expect(find(element, '[data-id="advance-error"]').textContent).toBe(
+        "Already changed"
+      );
+      expect(shownStage(element)).toBe("third");
+      expect(visiblePanel(element).isAdvancing).toBe(false);
+    });
+
+    it("clears the error after saving", async () => {
+      openRecord.mockResolvedValue(lifecycle());
+      advanceStage.mockRejectedValue(new Error("Network"));
+      const element = await createTracker();
+      await advance(element);
+      expect(find(element, '[data-id="advance-error"]').textContent).toBe(
+        "c.LifecycleAdvanceError"
+      );
+      visiblePanel(element).dispatchEvent(new CustomEvent("saved"));
+      await flush();
+      expect(find(element, '[data-id="advance-error"]')).toBeNull();
+    });
+
+    it("ignores an update requested before the advance", async () => {
+      openRecord.mockResolvedValueOnce(lifecycle());
+      const element = await createTracker();
+      let answerRefresh;
+      openRecord.mockReturnValueOnce(
+        new Promise((resolve) => {
+          answerRefresh = resolve;
+        })
+      );
+      advanceStage.mockResolvedValue(lifecycle({ currentStageKey: "third" }));
+      visiblePanel(element).dispatchEvent(new CustomEvent("saved"));
+      await advance(element);
+      answerRefresh(lifecycle());
+      await flush();
+      expect(shownStage(element)).toBe("third");
+    });
   });
 
   it("shows an unexpected error and loads again on request", async () => {
