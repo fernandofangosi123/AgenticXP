@@ -59,6 +59,14 @@ erDiagram
 - Permission set `LifecycleRead` com leitura em ambos os objetos, exceto o contador `OpenStagesCount__c`.
 - Ambos os objetos admitem relatórios. Não há abas, atividades, feeds ou pesquisa global.
 
+### Avanço de stage
+
+- `LifecycleService.advance` é o único caminho de avanço. Ele exige acesso de edição ao registro de origem e recebe o stage que o usuário via; o destino é sempre o próximo da versão gravada.
+- O Lifecycle é travado com `FOR UPDATE` antes das checagens. Em avanços simultâneos, só o primeiro vale.
+- A passagem atual é fechada, a próxima é aberta e o Lifecycle é atualizado na mesma transação. No último stage, a passagem é fechada e a situação muda para `Completed`.
+- Em lote, um registro que não possa avançar impede todos os outros.
+- O banco admite zero passagens abertas. Se a passagem aberta faltar ou for de outro stage, por ajuste manual, o avanço é recusado: o administrador deve alinhar o histórico a `CurrentStageKey__c`.
+
 ### Configuração após o deploy
 
 Em **Setup → Sharing Settings → Edit**, desmarque **Grant Access Using Hierarchies** em Lifecycle e salve antes de liberar o acesso. Essa opção não está definida nos XML do pacote. Verifique com um superior sem compartilhamento explícito se o Lifecycle do subordinado e suas passagens permanecem privados.
@@ -67,7 +75,7 @@ Os campos universalmente obrigatórios herdam o acesso de leitura do objeto. O p
 
 ### Fora do escopo
 
-- Motor de execução: validar origem e objeto e manter a chave atual alinhada à passagem aberta e fechar a passagem ao encerrar, na mesma transação. O banco admite zero passagens abertas.
+- Cancelamento do Lifecycle e fechamento da passagem aberta quando o registro de origem é encerrado.
 - Migração de versões e reinicialização. A unicidade continua valendo após conclusão ou cancelamento.
 - Sincronizar compartilhamento com o registro de origem. O ID textual não transmite acesso.
 - Órfãos são aceitos (exclusão ou merge do registro de origem).

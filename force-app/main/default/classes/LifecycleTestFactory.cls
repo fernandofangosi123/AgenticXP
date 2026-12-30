@@ -8,6 +8,18 @@ public with sharing class LifecycleTestFactory {
    * os campos opcionais, só Description.
    */
   public static User createUser(Boolean canReadAccounts) {
+    return createUser(canReadAccounts, false);
+  }
+
+  /** Igual a createUser(true), mas o usuário também edita as Accounts a que tem acesso. */
+  public static User createAccountEditor() {
+    return createUser(true, true);
+  }
+
+  private static User createUser(
+    Boolean canReadAccounts,
+    Boolean canEditAccounts
+  ) {
     Profile minimumAccess = [
       SELECT Id
       FROM Profile
@@ -45,7 +57,8 @@ public with sharing class LifecycleTestFactory {
         insert as system new ObjectPermissions(
           ParentId = accountReader.Id,
           SObjectType = 'Account',
-          PermissionsRead = true
+          PermissionsRead = true,
+          PermissionsEdit = canEditAccounts
         );
         insert as system new FieldPermissions(
           ParentId = accountReader.Id,

@@ -21,6 +21,16 @@ public class LifecycleProcessConfig {
     return null;
   }
 
+  /** Devolve o stage seguinte ao informado, ou nulo se ele for o último. */
+  public Stage getNextStage(Stage current) {
+    for (Integer i = 0; i < stages.size() - 1; i++) {
+      if (stages[i].key.equals(current.key)) {
+        return stages[i + 1];
+      }
+    }
+    return null;
+  }
+
   /** Stage do processo, com os mesmos nomes de atributo do JSON. */
   public class Stage {
     public String key;

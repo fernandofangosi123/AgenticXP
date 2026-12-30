@@ -60,6 +60,10 @@ private with sharing class LifecycleServiceTest {
         ? new List<Lifecycle__c>()
         : new LifecycleSelector().selectByRecordIds(recordIds);
     }
+
+    public List<Lifecycle__c> selectByRecordIdsForUpdate(Set<Id> recordIds) {
+      return new LifecycleSelector().selectByRecordIdsForUpdate(recordIds);
+    }
   }
 
   @TestSetup
