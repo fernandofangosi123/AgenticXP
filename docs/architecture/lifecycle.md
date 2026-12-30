@@ -73,6 +73,13 @@ erDiagram
 - Com a Custom Permission `CloseWithOpenLifecycle` (permission set `LifecycleClosureOverride`), o Case fecha, o Lifecycle passa a `Cancelled` e a passagem aberta é fechada, na mesma transação. Um histórico inconsistente não impede o cancelamento.
 - O fechamento é identificado por `Case.IsClosed`, sem nomes de status no código. Reabrir o Case não altera o Lifecycle.
 
+### Fechamento da Opportunity
+
+- `OpportunityTrigger` barra, por qualquer canal, a mudança para um stage ganho enquanto o Lifecycle estiver em aberto, inclusive a partir de um stage perdido. A regra vale também para administradores e integrações.
+- Mudar para um stage perdido é sempre permitido: o Lifecycle em aberto passa a `Cancelled` e a passagem aberta é fechada, na mesma transação e sem exigir permissão especial.
+- A Custom Permission `CloseWithOpenLifecycle` é a mesma do Case: com ela, a Opportunity é ganha e o Lifecycle em aberto passa a `Cancelled`.
+- Ganho e perda são identificados por `IsWon` e `IsClosed`, sem nomes de stage no código. Reabrir a Opportunity não altera o Lifecycle.
+
 ### Configuração após o deploy
 
 Em **Setup → Sharing Settings → Edit**, desmarque **Grant Access Using Hierarchies** em Lifecycle e salve antes de liberar o acesso. Essa opção não está definida nos XML do pacote. Verifique com um superior sem compartilhamento explícito se o Lifecycle do subordinado e suas passagens permanecem privados.
@@ -81,7 +88,6 @@ Os campos universalmente obrigatórios herdam o acesso de leitura do objeto. O p
 
 ### Fora do escopo
 
-- Controle do fechamento da Opportunity.
 - Migração de versões e reinicialização. A unicidade continua valendo após conclusão ou cancelamento.
 - Sincronizar compartilhamento com o registro de origem. O ID textual não transmite acesso.
 - Órfãos são aceitos (exclusão ou merge do registro de origem).

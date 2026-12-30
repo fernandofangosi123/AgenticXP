@@ -11,8 +11,7 @@ public with sharing class LifecycleClosureService implements ILifecycleClosureSe
   /** Devolve os registros que não podem fechar; com a exceção, cancela os Lifecycles em aberto. */
   public Set<Id> enforce(Set<Id> recordIds) {
     if (FeatureManagement.checkPermission(OVERRIDE_PERMISSION)) {
-      // Com trava, para não cancelar um Lifecycle que outra pessoa está concluindo.
-      cancel(onlyOpen(selector.selectByRecordIdsForUpdate(recordIds)));
+      cancelOpen(recordIds);
       return new Set<Id>();
     }
     Set<Id> blockedIds = new Set<Id>();
@@ -22,6 +21,12 @@ public with sharing class LifecycleClosureService implements ILifecycleClosureSe
       blockedIds.add(lifecycle.RecordId__c);
     }
     return blockedIds;
+  }
+
+  /** Cancela os Lifecycles em aberto dos registros e fecha o histórico. */
+  public void cancelOpen(Set<Id> recordIds) {
+    // Com trava, para não cancelar um Lifecycle que outra pessoa está concluindo.
+    cancel(onlyOpen(selector.selectByRecordIdsForUpdate(recordIds)));
   }
 
   private List<Lifecycle__c> onlyOpen(List<Lifecycle__c> lifecycles) {
@@ -34,7 +39,7 @@ public with sharing class LifecycleClosureService implements ILifecycleClosureSe
     return openLifecycles;
   }
 
-  // Não exige que o histórico corresponda ao stage: quem tem a exceção não pode ficar preso por isso.
+  // Não exige que o histórico corresponda ao stage: um fechamento permitido não pode ficar preso por isso.
   private void cancel(List<Lifecycle__c> lifecycles) {
     if (lifecycles.isEmpty()) {
       return;

@@ -34,6 +34,25 @@ public with sharing class LifecycleTestFactory {
     return person;
   }
 
+  /** Cria um Lifecycle em aberto, no stage "first" de dois, para cada registro. */
+  public static void openLifecycles(List<SObject> records) {
+    List<Lifecycle__c> lifecycles = new List<Lifecycle__c>();
+    for (SObject record : records) {
+      lifecycles.add(
+        new Lifecycle__c(
+          RecordId__c = record.Id,
+          ObjectApiName__c = record.getSObjectType().getDescribe().getName(),
+          ProcessKey__c = 'TestProcess',
+          ProcessVersion__c = 1,
+          TotalStages__c = 2,
+          CurrentStageKey__c = 'first',
+          Status__c = 'Open'
+        )
+      );
+    }
+    new LifecycleWriter().insertWithFirstEntry(lifecycles);
+  }
+
   private static User createUser(
     Boolean canReadAccounts,
     Boolean canEditAccounts
