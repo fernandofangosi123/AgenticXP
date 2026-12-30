@@ -27,18 +27,18 @@ public with sharing class LifecycleProcessService implements ILifecycleProcessSe
     }
     if (matches.isEmpty()) {
       throw new LifecycleConfigException(
-        'O processo "' +
+        'Process "' +
           processName +
-          '" não tem versão ativa. Marque uma versão como ativa.'
+          '" has no active version. Mark one version as active.'
       );
     }
     if (matches.size() > 1) {
       throw new LifecycleConfigException(
-        'O processo "' +
+        'Process "' +
           processName +
-          '" tem mais de uma versão ativa: ' +
+          '" has more than one active version: ' +
           joinDeveloperNames(matches) +
-          '. Deixe só uma ativa.'
+          '. Keep only one active.'
       );
     }
     return toConfig(matches[0], objectType);
@@ -58,22 +58,22 @@ public with sharing class LifecycleProcessService implements ILifecycleProcessSe
     }
     if (matches.isEmpty()) {
       throw new LifecycleConfigException(
-        'A versão ' +
+        'Version ' +
           version +
-          ' do processo "' +
+          ' of process "' +
           processName +
-          '" não existe. Recrie o registro dessa versão.'
+          '" does not exist. Recreate the record for that version.'
       );
     }
     if (matches.size() > 1) {
       throw new LifecycleConfigException(
-        'O processo "' +
+        'Process "' +
           processName +
-          '" tem mais de um registro com a versão ' +
+          '" has more than one record with version ' +
           version +
           ': ' +
           joinDeveloperNames(matches) +
-          '. Use um número diferente em cada versão.'
+          '. Use a different number for each version.'
       );
     }
     return toConfig(matches[0], objectType);
@@ -84,15 +84,15 @@ public with sharing class LifecycleProcessService implements ILifecycleProcessSe
     Schema.SObjectType objectType
   ) {
     String prefix =
-      'Processo "' +
+      'Process "' +
       record.Process__c +
-      '", versão ' +
+      '", version ' +
       record.Version__c.intValue() +
       ': ';
     LifecycleProcessConfig config = parse(record.Configuration__c, prefix);
     if (config.stages == null || config.stages.isEmpty()) {
       throw new LifecycleConfigException(
-        prefix + 'nenhum stage foi definido na lista "stages".'
+        prefix + 'no stage is defined in the "stages" list.'
       );
     }
 
@@ -108,7 +108,7 @@ public with sharing class LifecycleProcessService implements ILifecycleProcessSe
   private LifecycleProcessConfig parse(String configuration, String prefix) {
     if (String.isBlank(configuration)) {
       throw new LifecycleConfigException(
-        prefix + 'o campo Configuração (JSON) está vazio.'
+        prefix + 'the Configuration (JSON) field is empty.'
       );
     }
     LifecycleProcessConfig config;
@@ -119,7 +119,7 @@ public with sharing class LifecycleProcessService implements ILifecycleProcessSe
       );
     } catch (JSONException e) {
       throw new LifecycleConfigException(
-        prefix + 'o JSON é inválido. Detalhe: ' + e.getMessage(),
+        prefix + 'the JSON is invalid. Details: ' + e.getMessage(),
         e
       );
     }
@@ -140,36 +140,36 @@ public with sharing class LifecycleProcessService implements ILifecycleProcessSe
     for (Integer i = 0; i < stages.size(); i++) {
       LifecycleProcessConfig.Stage stage = stages[i];
       if (String.isBlank(stage.key)) {
-        errors.add('O stage na posição ' + (i + 1) + ' está sem "key".');
+        errors.add('The stage at position ' + (i + 1) + ' has no "key".');
       } else if (!keys.add(stage.key)) {
-        errors.add('A key "' + stage.key + '" está repetida.');
+        errors.add('The key "' + stage.key + '" is repeated.');
       }
       stage.blockOnPending = stage.blockOnPending ?? true;
       stage.fields = stage.fields ??
         new List<LifecycleProcessConfig.StageField>();
 
       String location =
-        'no stage "' +
+        'in stage "' +
         (stage.key ?? String.valueOf(i + 1)) +
         '"';
       for (LifecycleProcessConfig.StageField field : stage.fields) {
         if (String.isBlank(field.apiName)) {
-          errors.add('Há um campo sem "apiName" ' + location + '.');
+          errors.add('There is a field without "apiName" ' + location + '.');
         } else if (field.apiName.contains('.')) {
           errors.add(
-            'O campo "' +
+            'The field "' +
               field.apiName +
               '" ' +
               location +
-              ' é de relacionamento. Use só campos do próprio objeto.'
+              ' is a relationship field. Use only fields of the object itself.'
           );
         } else if (!objectFields.containsKey(field.apiName.toLowerCase())) {
           errors.add(
-            'O campo "' +
+            'The field "' +
               field.apiName +
               '" ' +
               location +
-              ' não existe no objeto ' +
+              ' does not exist on object ' +
               objectDescribe.getName() +
               '.'
           );
