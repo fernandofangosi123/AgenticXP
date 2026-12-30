@@ -1,4 +1,5 @@
-import { LightningElement, api } from "lwc";
+import { LightningElement, api, wire } from "lwc";
+import { getRecord } from "lightning/uiRecordApi";
 import openRecord from "@salesforce/apex/LifecycleController.openRecord";
 import { LABELS } from "./labels";
 
@@ -23,6 +24,27 @@ export default class LifecycleTracker extends LightningElement {
   errorMessage;
   lifecycle;
   selectedIndex = 0;
+  hasRefreshError = false;
+  /** Campos do stage atual, no formato do LDS; só muda quando a lista de campos muda. */
+  watchedFields;
+  isFirstRecordValue = true;
+  lastRequest = 0;
+
+  // Recalcula as pendências quando o registro é editado em outra parte da página.
+  @wire(getRecord, {
+    recordId: "$recordId",
+    optionalFields: "$watchedFields"
+  })
+  wiredRecord({ data, error }) {
+    if (error) {
+      this.hasRefreshError = true;
+    } else if (data) {
+      if (!this.isFirstRecordValue) {
+        this.refresh();
+      }
+      this.isFirstRecordValue = false;
+    }
+  }
 
   connectedCallback() {
     this.load();
@@ -32,17 +54,60 @@ export default class LifecycleTracker extends LightningElement {
     this.isLoading = true;
     this.errorMessage = undefined;
     try {
-      this.lifecycle = await openRecord({
-        recordId: this.recordId,
-        processName: this.processName
-      });
-      this.selectedIndex = Math.max(this.currentIndex, 0);
+      this.showLifecycle(await this.requestLifecycle());
     } catch (error) {
       this.lifecycle = undefined;
       this.errorMessage = error?.body?.message ?? LABELS.errorTitle;
     } finally {
       this.isLoading = false;
     }
+  }
+
+  // Atualiza sem esconder o formulário, que pode ter texto ainda não salvo.
+  async refresh() {
+    this.lastRequest++;
+    const request = this.lastRequest;
+    try {
+      const lifecycle = await this.requestLifecycle();
+      // Salvar e a notificação do LDS podem pedir a atualização juntos: vale a resposta mais nova.
+      if (request === this.lastRequest) {
+        this.showLifecycle(lifecycle);
+      }
+    } catch {
+      this.hasRefreshError = true;
+    }
+  }
+
+  requestLifecycle() {
+    return openRecord({
+      recordId: this.recordId,
+      processName: this.processName
+    });
+  }
+
+  showLifecycle(lifecycle) {
+    const previousStageKey = this.lifecycle?.currentStageKey;
+    this.lifecycle = lifecycle;
+    this.hasRefreshError = false;
+    if (lifecycle.currentStageKey !== previousStageKey) {
+      this.selectedIndex = Math.max(this.currentIndex, 0);
+    }
+    this.watchCurrentStage();
+  }
+
+  // Uma lista nova com os mesmos campos faria o LDS responder de novo, sem fim.
+  watchCurrentStage() {
+    const fields = (this.currentStage?.fields ?? []).map(
+      (field) => `${this.objectApiName}.${field.apiName}`
+    );
+    if (fields.join() !== (this.watchedFields ?? []).join()) {
+      this.isFirstRecordValue = true;
+      this.watchedFields = fields.length > 0 ? fields : undefined;
+    }
+  }
+
+  get currentStage() {
+    return this.lifecycle.stages[this.currentIndex];
   }
 
   get currentIndex() {
@@ -93,8 +158,23 @@ export default class LifecycleTracker extends LightningElement {
     });
   }
 
-  get selectedStage() {
-    return this.lifecycle.stages[this.selectedIndex];
+  // O stage atual continua na página, oculto, durante a consulta a outro: o texto digitado não se perde.
+  get panels() {
+    const isCurrentSelected = this.selectedIndex === this.currentIndex;
+    const panels = [
+      {
+        key: this.currentStage.key,
+        stage: this.currentStage,
+        pending: this.lifecycle.pending,
+        isEditable: this.lifecycle.canEdit && this.lifecycle.status === "Open",
+        className: isCurrentSelected ? "" : "slds-hide"
+      }
+    ];
+    if (!isCurrentSelected) {
+      const stage = this.lifecycle.stages[this.selectedIndex];
+      panels.push({ key: stage.key, stage, isEditable: false, className: "" });
+    }
+    return panels;
   }
 
   get selectedTabId() {

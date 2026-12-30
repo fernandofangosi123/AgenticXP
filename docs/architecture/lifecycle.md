@@ -86,6 +86,9 @@ erDiagram
 - `LifecycleController.openRecord` devolve os stages da versão gravada, também em Lifecycles concluídos e cancelados. Os campos que o usuário não pode ler não são enviados; só entram no total de pendências.
 - Um erro de configuração volta em `configurationError`, e não como exceção, para a página distingui-lo de uma falha inesperada. O que tiver sido gravado na chamada é desfeito.
 - Clicar em um stage muda só o que é exibido. A trilha segue o padrão de abas: setas, Home e End percorrem os stages.
+- Só os campos do stage atual são editáveis, com o Lifecycle em aberto e acesso de edição ao registro (`canEdit`). A gravação é do Lightning Data Service.
+- Os campos exigidos pelo stage não são marcados como `required` no formulário: isso impediria salvar com pendências. As pendências são sempre recalculadas no servidor, depois de salvar ou quando o registro muda em outra parte da página.
+- O formulário do stage atual fica oculto, e não é removido, durante a consulta a outro stage, para não perder o texto digitado.
 - O blueprint de Path do SLDS não comporta ícone, situação e pendências em cada stage; por isso a trilha tem CSS próprio, com styling hooks.
 - Os textos ficam em Custom Labels em inglês, com tradução `pt_BR`. A org de destino precisa ter o Translation Workbench ativo.
 

@@ -85,4 +85,29 @@
     >false</protected><shortDescription
     >Message shown when a stage has no visible fields.</shortDescription><value
     >This stage has no fields to show.</value></labels>
+<labels><fullName>LifecyclePendingTitle</fullName><categories
+    >Lifecycle</categories><language>en_US</language><protected
+    >false</protected><shortDescription
+    >Title of the list of pending fields.</shortDescription><value
+    >Pending in this stage</value></labels>
+<labels><fullName>LifecycleFieldRequired</fullName><categories
+    >Lifecycle</categories><language>en_US</language><protected
+    >false</protected><shortDescription
+    >Note shown below a field that the stage requires.</shortDescription><value
+    >Required to complete the stage</value></labels>
+<labels><fullName>LifecycleSave</fullName><categories
+    >Lifecycle</categories><language>en_US</language><protected
+    >false</protected><shortDescription
+    >Button that saves the fields of the current stage.</shortDescription><value
+    >Save</value></labels>
+<labels><fullName>LifecycleSaved</fullName><categories
+    >Lifecycle</categories><language>en_US</language><protected
+    >false</protected><shortDescription
+    >Message shown after saving the fields.</shortDescription><value
+    >Changes saved.</value></labels>
+<labels><fullName>LifecycleRefreshError</fullName><categories
+    >Lifecycle</categories><language>en_US</language><protected
+    >false</protected><shortDescription
+    >Message shown when updating the Lifecycle fails.</shortDescription><value
+    >The Lifecycle could not be updated. Refresh the page to see its current situation.</value></labels>
 </CustomLabels>

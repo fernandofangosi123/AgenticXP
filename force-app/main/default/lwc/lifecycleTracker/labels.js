@@ -14,8 +14,10 @@ import retry from "@salesforce/label/c.LifecycleRetry";
 import completedMessage from "@salesforce/label/c.LifecycleCompletedMessage";
 import cancelledMessage from "@salesforce/label/c.LifecycleCancelledMessage";
 import closedRecordMessage from "@salesforce/label/c.LifecycleClosedRecordMessage";
+import refreshError from "@salesforce/label/c.LifecycleRefreshError";
 
 export const LABELS = {
+  refreshError,
   title,
   loading,
   stages,
