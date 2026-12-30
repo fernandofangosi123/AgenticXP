@@ -292,8 +292,25 @@ private with sharing class LifecycleServiceTest {
     LifecycleState seenByOther = openOne(recordId, new ProcessStub());
 
     Assert.isNotNull(created.lifecycleId, 'Reader must create it');
+    Assert.isFalse(created.canEdit, 'Reader must not edit');
+    Assert.isTrue(seenByOther.canEdit, 'The other user must edit');
     Assert.areEqual(created.lifecycleId, seenByOther.lifecycleId, 'Must match');
     assertCounts(1, 'Both users must use the same one');
+  }
+
+  @IsTest
+  static void ownerWithEditPermissionCanEdit() {
+    User editor = LifecycleTestFactory.createAccountEditor();
+    Id recordId = accountIds(1).iterator().next();
+    System.runAs(new User(Id = UserInfo.getUserId())) {
+      update as system new Account(Id = recordId, OwnerId = editor.Id);
+    }
+    System.runAs(editor) {
+      Assert.isTrue(
+        openOne(recordId, new ProcessStub()).canEdit,
+        'Owner must edit'
+      );
+    }
   }
 
   @IsTest
@@ -484,7 +501,10 @@ private with sharing class LifecycleServiceTest {
       states.get(existing.recordId).lifecycleId,
       'Existing Lifecycle must be kept'
     );
-    Assert.areEqual(4, queries, 'Queries must not grow with the batch');
+    Assert.areEqual(5, queries, 'Queries must not grow with the batch');
+    for (LifecycleState state : states.values()) {
+      Assert.isTrue(state.canEdit, 'Every record must be editable');
+    }
     assertCounts(BULK_SIZE, 'One per record');
   }
 

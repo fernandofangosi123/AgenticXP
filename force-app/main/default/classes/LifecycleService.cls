@@ -51,6 +51,10 @@ public with sharing class LifecycleService implements ILifecycleService {
     );
     addStages(tracked, configs, objectType);
     addPending(onlyOpen(tracked), configs, objectType);
+    Set<Id> editableIds = sourceSelector.selectEditableIds(recordIds);
+    for (LifecycleState state : tracked) {
+      state.canEdit = editableIds.contains(state.recordId);
+    }
     return states;
   }
 
@@ -70,6 +74,7 @@ public with sharing class LifecycleService implements ILifecycleService {
     // A trava vem antes das checagens: quem espera por ela já encontra o stage novo.
     for (Lifecycle__c lifecycle : lockLifecycles(recordIds)) {
       LifecycleState state = toState(lifecycle, processName);
+      state.canEdit = true;
       states.put(state.recordId, state);
     }
     requireExpectedStage(states, expectedStageByRecordId);

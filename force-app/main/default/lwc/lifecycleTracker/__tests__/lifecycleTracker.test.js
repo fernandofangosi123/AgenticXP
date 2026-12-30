@@ -1,5 +1,6 @@
 import { createElement } from "lwc";
 import LifecycleTracker from "c/lifecycleTracker";
+import { getRecord } from "lightning/uiRecordApi";
 import openRecord from "@salesforce/apex/LifecycleController.openRecord";
 
 jest.mock(
@@ -21,6 +22,7 @@ function lifecycle(overrides) {
     status: "Open",
     currentStageKey: "second",
     isClosedWithoutLifecycle: false,
+    canEdit: true,
     pending: { fields: [], total: 0 },
     stages: [
       { key: "first", label: "First", icon: "standard:lead", fields: [] },
@@ -50,8 +52,9 @@ const find = (element, selector) => element.shadowRoot.querySelector(selector);
 const tabsOf = (element) => [
   ...element.shadowRoot.querySelectorAll('[role="tab"]')
 ];
-const shownStage = (element) =>
-  find(element, "c-lifecycle-stage-panel").stage.key;
+const visiblePanel = (element) =>
+  find(element, "c-lifecycle-stage-panel:not(.slds-hide)");
+const shownStage = (element) => visiblePanel(element).stage.key;
 const classesOf = (element) => tabsOf(element).map((tab) => tab.className);
 
 async function press(element, key) {
@@ -226,6 +229,119 @@ describe("c-lifecycle-tracker", () => {
       find(element, '[data-id="configuration-error"]').textContent
     ).toContain("No active version");
     expect(find(element, '[data-id="error"]')).toBeNull();
+  });
+
+  it("lets only the current stage be edited", async () => {
+    openRecord.mockResolvedValue(lifecycle());
+    const element = await createTracker();
+    expect(visiblePanel(element).isEditable).toBe(true);
+    tabsOf(element)[0].click();
+    await flush();
+    expect(visiblePanel(element).isEditable).toBe(false);
+    expect(visiblePanel(element).pending).toBeUndefined();
+  });
+
+  it.each([
+    ["without edit access", { canEdit: false }],
+    ["when completed", { status: "Completed", pending: null }],
+    ["when cancelled", { status: "Cancelled", pending: null }]
+  ])("is read only %s", async (_, overrides) => {
+    openRecord.mockResolvedValue(lifecycle(overrides));
+    const element = await createTracker();
+    expect(visiblePanel(element).isEditable).toBe(false);
+  });
+
+  it("keeps the form of the current stage while showing another", async () => {
+    openRecord.mockResolvedValue(lifecycle());
+    const element = await createTracker();
+    const current = visiblePanel(element);
+    tabsOf(element)[0].click();
+    await flush();
+    tabsOf(element)[1].click();
+    await flush();
+    expect(visiblePanel(element)).toBe(current);
+  });
+
+  it("updates the pending fields after saving, without a spinner", async () => {
+    openRecord.mockResolvedValueOnce(
+      lifecycle({ pending: { fields: [], total: 1 } })
+    );
+    openRecord.mockResolvedValueOnce(lifecycle());
+    const element = await createTracker();
+    const panel = visiblePanel(element);
+
+    panel.dispatchEvent(new CustomEvent("saved"));
+    expect(find(element, "lightning-spinner")).toBeNull();
+    await flush();
+
+    expect(find(element, '[data-id="pending"]')).toBeNull();
+    expect(visiblePanel(element)).toBe(panel);
+  });
+
+  it("updates when the record changes elsewhere on the page", async () => {
+    openRecord.mockResolvedValue(lifecycle());
+    const element = await createTracker();
+    expect(getRecord.getLastConfig()).toEqual({
+      recordId: RECORD_ID,
+      optionalFields: ["Account.Name"]
+    });
+    getRecord.emit({ id: RECORD_ID });
+    await flush();
+    expect(openRecord).toHaveBeenCalledTimes(1);
+
+    openRecord.mockResolvedValue(
+      lifecycle({ pending: { fields: [], total: 2 } })
+    );
+    getRecord.emit({ id: RECORD_ID, changed: true });
+    await flush();
+    expect(openRecord).toHaveBeenCalledTimes(2);
+    expect(find(element, '[data-id="pending"]').textContent).toBe("Pending: 2");
+  });
+
+  it("ignores an older answer that arrives late", async () => {
+    openRecord.mockResolvedValueOnce(lifecycle());
+    const element = await createTracker();
+    let answerFirst;
+    openRecord.mockReturnValueOnce(
+      new Promise((resolve) => {
+        answerFirst = resolve;
+      })
+    );
+    openRecord.mockResolvedValueOnce(lifecycle());
+    visiblePanel(element).dispatchEvent(new CustomEvent("saved"));
+    visiblePanel(element).dispatchEvent(new CustomEvent("saved"));
+    await flush();
+    answerFirst(lifecycle({ pending: { fields: [], total: 9 } }));
+    await flush();
+    expect(find(element, '[data-id="pending"]')).toBeNull();
+  });
+
+  it("shows the new current stage when someone else advanced it", async () => {
+    openRecord.mockResolvedValueOnce(lifecycle());
+    openRecord.mockResolvedValueOnce(lifecycle({ currentStageKey: "third" }));
+    const element = await createTracker();
+    visiblePanel(element).dispatchEvent(new CustomEvent("saved"));
+    await flush();
+    expect(shownStage(element)).toBe("third");
+  });
+
+  it("keeps the form when the update fails", async () => {
+    openRecord.mockResolvedValueOnce(lifecycle());
+    openRecord.mockRejectedValueOnce(new Error("Network"));
+    const element = await createTracker();
+    const panel = visiblePanel(element);
+    panel.dispatchEvent(new CustomEvent("saved"));
+    await flush();
+    expect(find(element, '[data-id="refresh-error"]')).not.toBeNull();
+    expect(visiblePanel(element)).toBe(panel);
+  });
+
+  it("warns when the record cannot be followed", async () => {
+    openRecord.mockResolvedValue(lifecycle());
+    const element = await createTracker();
+    getRecord.error();
+    await flush();
+    expect(find(element, '[data-id="refresh-error"]')).not.toBeNull();
   });
 
   it("shows an unexpected error and loads again on request", async () => {

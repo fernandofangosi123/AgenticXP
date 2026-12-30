@@ -84,6 +84,20 @@
           >{lifecycle.warning}
         </p>
 
+        <p
+          lwc:if={hasRefreshError}
+          role="alert"
+          class="slds-m-bottom_small"
+          data-id="refresh-error"
+        >
+          <lightning-icon
+            icon-name="utility:error"
+            variant="error"
+            size="x-small"
+            class="slds-m-right_x-small"
+          ></lightning-icon
+          >{labels.refreshError}
+        </p>
         <div
           class="path"
           role="tablist"
@@ -140,11 +154,18 @@
           class="slds-p-top_medium"
           aria-labelledby={selectedTabId}
         >
-          <c-lifecycle-stage-panel
-            record-id={recordId}
-            object-api-name={objectApiName}
-            stage={selectedStage}
-          ></c-lifecycle-stage-panel>
+          <template for:each={panels} for:item="panel">
+            <c-lifecycle-stage-panel
+              key={panel.key}
+              class={panel.className}
+              record-id={recordId}
+              object-api-name={objectApiName}
+              stage={panel.stage}
+              pending={panel.pending}
+              is-editable={panel.isEditable}
+              onsaved={refresh}
+            ></c-lifecycle-stage-panel>
+          </template>
         </div>
       </template>
     </div>

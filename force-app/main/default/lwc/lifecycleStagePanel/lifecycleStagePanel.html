@@ -1,22 +1,82 @@
 <template>
-  <template lwc:if={hasFields}>
-    <lightning-record-view-form
-      record-id={recordId}
-      object-api-name={objectApiName}
-    >
-      <div class="slds-grid slds-wrap">
-        <template for:each={stage.fields} for:item="field">
-          <div
-            key={field.apiName}
-            class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-p-horizontal_x-small"
-          >
-            <lightning-output-field
-              field-name={field.apiName}
-            ></lightning-output-field>
-          </div>
+  <div aria-live="polite">
+    <div lwc:if={hasPending} class="slds-m-bottom_medium" data-id="pending">
+      <p class="slds-text-heading_small">
+        <lightning-icon
+          icon-name="utility:warning"
+          variant="warning"
+          size="x-small"
+          class="slds-m-right_x-small"
+        ></lightning-icon
+        >{labels.pendingTitle}
+      </p>
+      <ul class="slds-list_dotted">
+        <template for:each={pending.fields} for:item="field">
+          <li key={field.apiName}>{field.label}</li>
         </template>
-      </div>
-    </lightning-record-view-form>
-  </template>
-  <p lwc:else data-id="no-fields">{labels.noFields}</p>
+        <li lwc:if={pending.hiddenFieldWarning}>
+          {pending.hiddenFieldWarning}
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <p lwc:if={noFieldsToShow} data-id="no-fields">{labels.noFields}</p>
+
+  <!-- Os campos não recebem "required": o usuário pode salvar mesmo com pendências. -->
+  <lightning-record-edit-form
+    lwc:elseif={isEditable}
+    record-id={recordId}
+    object-api-name={objectApiName}
+    onsubmit={handleSubmit}
+    onsuccess={handleSuccess}
+    onerror={handleError}
+  >
+    <lightning-messages></lightning-messages>
+    <div class="slds-grid slds-wrap">
+      <template for:each={stage.fields} for:item="field">
+        <div
+          key={field.apiName}
+          class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-p-horizontal_x-small"
+        >
+          <lightning-input-field
+            field-name={field.apiName}
+          ></lightning-input-field>
+          <p
+            lwc:if={field.required}
+            class="slds-text-body_small slds-p-horizontal_xx-small"
+            data-id="required"
+          >
+            {labels.fieldRequired}
+          </p>
+        </div>
+      </template>
+    </div>
+    <lightning-button
+      class="slds-m-top_medium slds-show"
+      type="submit"
+      variant="brand"
+      label={labels.save}
+      disabled={isSaving}
+    ></lightning-button>
+  </lightning-record-edit-form>
+
+  <lightning-record-view-form
+    lwc:else
+    record-id={recordId}
+    object-api-name={objectApiName}
+  >
+    <div class="slds-grid slds-wrap">
+      <template for:each={stage.fields} for:item="field">
+        <div
+          key={field.apiName}
+          class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-p-horizontal_x-small"
+        >
+          <lightning-output-field
+            field-name={field.apiName}
+          ></lightning-output-field>
+        </div>
+      </template>
+    </div>
+  </lightning-record-view-form>
 </template>

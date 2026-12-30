@@ -33,4 +33,14 @@
     >LifecycleClosedRecordMessage</name></customLabels>
 <customLabels><label>Este stage não tem campos para mostrar.</label><name
     >LifecycleNoFields</name></customLabels>
+<customLabels><label>Pendências deste stage</label><name
+    >LifecyclePendingTitle</name></customLabels>
+<customLabels><label>Obrigatório para concluir o stage</label><name
+    >LifecycleFieldRequired</name></customLabels>
+<customLabels><label>Salvar</label><name>LifecycleSave</name></customLabels>
+<customLabels><label>Alterações salvas.</label><name
+    >LifecycleSaved</name></customLabels>
+<customLabels><label
+    >Não foi possível atualizar o Lifecycle. Recarregue a página para ver a situação atual.</label><name
+    >LifecycleRefreshError</name></customLabels>
 </Translations>

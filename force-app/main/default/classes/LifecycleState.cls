@@ -25,6 +25,9 @@ public class LifecycleState {
   /** Aviso para mostrar na página, ou nulo. */
   @AuraEnabled
   public String warning;
+  /** Indica se o usuário pode editar o registro de origem. */
+  @AuraEnabled
+  public Boolean canEdit = false;
   /** Stages da versão gravada, na ordem do processo; vazio quando não há Lifecycle. */
   @AuraEnabled
   public List<StageView> stages = new List<StageView>();
