@@ -1,0 +1,58 @@
+/**
+ * Consultas aos registros de origem, de qualquer objeto que use o Lifecycle.
+ */
+public with sharing class SourceRecordSelector implements ISelector {
+  // Objetos em que um registro fechado não inicia um Lifecycle.
+  private static final Set<Schema.SObjectType> CLOSABLE_TYPES = new Set<Schema.SObjectType>{
+    Case.SObjectType,
+    Opportunity.SObjectType
+  };
+
+  private final Schema.SObjectType objectType;
+
+  /** Define o objeto de origem que será consultado. */
+  public SourceRecordSelector(Schema.SObjectType objectType) {
+    this.objectType = objectType;
+  }
+
+  /** Objeto consultado por este selector. */
+  public Schema.SObjectType getSObjectType() {
+    return objectType;
+  }
+
+  /** Devolve só os registros que o usuário pode ler. */
+  public List<SObject> selectById(Set<Id> recordIds) {
+    if (!objectType.getDescribe().isAccessible()) {
+      return new List<SObject>();
+    }
+    return selectIds('', recordIds, AccessLevel.USER_MODE);
+  }
+
+  /** Devolve os IDs dos Cases e das Opportunities que estão fechados. */
+  public Set<Id> selectClosedIds(Set<Id> recordIds) {
+    if (!CLOSABLE_TYPES.contains(objectType)) {
+      return new Set<Id>();
+    }
+    // System mode: a regra vale também para quem não tem acesso ao campo IsClosed.
+    return new Map<Id, SObject>(
+        selectIds(' AND IsClosed = TRUE', recordIds, AccessLevel.SYSTEM_MODE)
+      )
+      .keySet();
+  }
+
+  // O nome do objeto vem do describe e o filtro é fixo: nada é digitado pelo usuário.
+  private List<SObject> selectIds(
+    String extraFilter,
+    Set<Id> recordIds,
+    AccessLevel level
+  ) {
+    return Database.queryWithBinds(
+      'SELECT Id FROM ' +
+        String.escapeSingleQuotes(objectType.getDescribe().getName()) +
+        ' WHERE Id IN :recordIds' +
+        extraFilter,
+      new Map<String, Object>{ 'recordIds' => recordIds },
+      level
+    );
+  }
+}
