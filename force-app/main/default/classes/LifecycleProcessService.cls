@@ -50,13 +50,57 @@ public with sharing class LifecycleProcessService implements ILifecycleProcessSe
     Integer version,
     Schema.SObjectType objectType
   ) {
-    List<LifecycleProcess__mdt> matches = new List<LifecycleProcess__mdt>();
-    for (LifecycleProcess__mdt record : selector.selectByProcess(processName)) {
-      if (record.Version__c == version) {
-        matches.add(record);
+    return getVersions(
+        new Map<String, Set<Integer>>{
+          processName => new Set<Integer>{ version }
+        },
+        objectType
+      )
+      .get(LifecycleProcessConfig.keyOf(processName, version));
+  }
+
+  /** Devolve várias versões de uma vez, ativas ou não. */
+  public Map<String, LifecycleProcessConfig> getVersions(
+    Map<String, Set<Integer>> versionsByProcess,
+    Schema.SObjectType objectType
+  ) {
+    Map<String, List<LifecycleProcess__mdt>> recordsByKey = new Map<String, List<LifecycleProcess__mdt>>();
+    for (
+      LifecycleProcess__mdt record : selector.selectByProcesses(
+        versionsByProcess.keySet()
+      )
+    ) {
+      String key = LifecycleProcessConfig.keyOf(
+        record.Process__c,
+        record.Version__c.intValue()
+      );
+      if (!recordsByKey.containsKey(key)) {
+        recordsByKey.put(key, new List<LifecycleProcess__mdt>());
+      }
+      recordsByKey.get(key).add(record);
+    }
+
+    Map<String, LifecycleProcessConfig> configs = new Map<String, LifecycleProcessConfig>();
+    for (String processName : versionsByProcess.keySet()) {
+      for (Integer version : versionsByProcess.get(processName)) {
+        String key = LifecycleProcessConfig.keyOf(processName, version);
+        LifecycleProcess__mdt record = requireSingleVersion(
+          recordsByKey.get(key),
+          processName,
+          version
+        );
+        configs.put(key, toConfig(record, objectType));
       }
     }
-    if (matches.isEmpty()) {
+    return configs;
+  }
+
+  private LifecycleProcess__mdt requireSingleVersion(
+    List<LifecycleProcess__mdt> matches,
+    String processName,
+    Integer version
+  ) {
+    if (matches == null) {
       throw new LifecycleConfigException(
         'Version ' +
           version +
@@ -76,7 +120,7 @@ public with sharing class LifecycleProcessService implements ILifecycleProcessSe
           '. Use a different number for each version.'
       );
     }
-    return toConfig(matches[0], objectType);
+    return matches[0];
   }
 
   private LifecycleProcessConfig toConfig(

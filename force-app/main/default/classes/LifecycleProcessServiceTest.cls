@@ -13,6 +13,12 @@ private class LifecycleProcessServiceTest {
     public List<LifecycleProcess__mdt> selectByProcess(String processName) {
       return records;
     }
+
+    public List<LifecycleProcess__mdt> selectByProcesses(
+      Set<String> processNames
+    ) {
+      return records;
+    }
   }
 
   private static LifecycleProcess__mdt version(
@@ -95,6 +101,30 @@ private class LifecycleProcessServiceTest {
       )
       .getVersion(PROCESS, 1, Opportunity.SObjectType);
     Assert.areEqual(1, config.version, 'Expected the requested version');
+  }
+
+  @IsTest
+  static void severalVersionsAreReturnedIgnoringCase() {
+    Map<String, LifecycleProcessConfig> configs = serviceWith(
+        new List<LifecycleProcess__mdt>{
+          version(1, false, VALID_JSON),
+          version(2, true, VALID_JSON),
+          version(3, false, 'invalid but not requested')
+        }
+      )
+      .getVersions(
+        new Map<String, Set<Integer>>{ 'SALES' => new Set<Integer>{ 1, 2 } },
+        Opportunity.SObjectType
+      );
+    Assert.areEqual(2, configs.size(), 'Only the requested versions');
+    for (Integer versionNumber : new List<Integer>{ 1, 2 }) {
+      Assert.areEqual(
+        versionNumber,
+        configs.get(LifecycleProcessConfig.keyOf(PROCESS, versionNumber))
+          .version,
+        'Unexpected version'
+      );
+    }
   }
 
   @IsTest

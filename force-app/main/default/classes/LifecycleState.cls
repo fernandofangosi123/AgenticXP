@@ -19,6 +19,9 @@ public class LifecycleState {
   /** Registro fechado que nunca teve Lifecycle; os demais dados ficam vazios. */
   @AuraEnabled
   public Boolean isClosedWithoutLifecycle = false;
+  /** Pendências do stage atual; nulo quando o Lifecycle não está em aberto. */
+  @AuraEnabled
+  public LifecyclePending pending;
   /** Aviso para mostrar na página, ou nulo. */
   @AuraEnabled
   public String warning;

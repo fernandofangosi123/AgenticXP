@@ -14,4 +14,12 @@ public interface ILifecycleProcessService {
     Integer version,
     Schema.SObjectType objectType
   );
+  /**
+   * Devolve várias versões de uma vez, com uma única consulta. A chave do resultado vem de
+   * LifecycleProcessConfig.keyOf.
+   */
+  Map<String, LifecycleProcessConfig> getVersions(
+    Map<String, Set<Integer>> versionsByProcess,
+    Schema.SObjectType objectType
+  );
 }
