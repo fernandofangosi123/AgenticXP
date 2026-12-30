@@ -40,14 +40,47 @@ public with sharing class SourceRecordSelector implements ISelector {
       .keySet();
   }
 
+  /**
+   * Devolve os valores dos campos em system mode, inclusive dos que o usuário não pode ler. Quem chama
+   * deve conferir antes a leitura dos registros e não pode expor os valores.
+   */
+  public List<SObject> selectFieldValues(
+    Set<Id> recordIds,
+    Set<String> fieldNames
+  ) {
+    Map<String, Schema.SObjectField> objectFields = objectType.getDescribe()
+      .fields.getMap();
+    Set<String> columns = new Set<String>();
+    for (String fieldName : fieldNames) {
+      // Só entram na consulta nomes que existem no objeto.
+      columns.add(objectFields.get(fieldName).getDescribe().getName());
+    }
+    columns.remove('Id');
+    // System mode: a pendência existe mesmo quando o usuário não pode ver o campo.
+    return selectColumns(columns, '', recordIds, AccessLevel.SYSTEM_MODE);
+  }
+
   // O nome do objeto vem do describe e o filtro é fixo: nada é digitado pelo usuário.
   private List<SObject> selectIds(
     String extraFilter,
     Set<Id> recordIds,
     AccessLevel level
   ) {
+    return selectColumns(new Set<String>(), extraFilter, recordIds, level);
+  }
+
+  private List<SObject> selectColumns(
+    Set<String> extraColumns,
+    String extraFilter,
+    Set<Id> recordIds,
+    AccessLevel level
+  ) {
+    List<String> columns = new List<String>{ 'Id' };
+    columns.addAll(extraColumns);
     return Database.queryWithBinds(
-      'SELECT Id FROM ' +
+      'SELECT ' +
+        String.escapeSingleQuotes(String.join(columns, ', ')) +
+        ' FROM ' +
         String.escapeSingleQuotes(objectType.getDescribe().getName()) +
         ' WHERE Id IN :recordIds' +
         extraFilter,

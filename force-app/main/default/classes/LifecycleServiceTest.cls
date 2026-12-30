@@ -19,13 +19,29 @@ private with sharing class LifecycleServiceTest {
       return getVersion(processName, activeVersion, objectType);
     }
 
+    public Map<String, LifecycleProcessConfig> getVersions(
+      Map<String, Set<Integer>> versionsByProcess,
+      Schema.SObjectType objectType
+    ) {
+      Map<String, LifecycleProcessConfig> configs = new Map<String, LifecycleProcessConfig>();
+      for (String processName : versionsByProcess.keySet()) {
+        for (Integer version : versionsByProcess.get(processName)) {
+          configs.put(
+            LifecycleProcessConfig.keyOf(processName, version),
+            getVersion(processName, version, objectType)
+          );
+        }
+      }
+      return configs;
+    }
+
     public LifecycleProcessConfig getVersion(
       String processName,
       Integer version,
       Schema.SObjectType objectType
     ) {
       LifecycleProcessConfig config = (LifecycleProcessConfig) JSON.deserialize(
-        '{"stages":[{"key":"first"},{"key":"second"}]}',
+        '{"stages":[{"key":"first","fields":[{"apiName":"Description","required":true}]},{"key":"second","fields":[]}]}',
         LifecycleProcessConfig.class
       );
       config.processName = processName;
@@ -64,7 +80,11 @@ private with sharing class LifecycleServiceTest {
   }
 
   private static ILifecycleService serviceWith(ProcessStub process) {
-    return new LifecycleService(new LifecycleSelector(), process);
+    return new LifecycleService(
+      new LifecycleSelector(),
+      process,
+      new LifecyclePendingService()
+    );
   }
 
   private static LifecycleState openOne(Id recordId, ProcessStub process) {
@@ -84,63 +104,6 @@ private with sharing class LifecycleServiceTest {
       [SELECT COUNT() FROM LifecycleStageHistory__c WITH SYSTEM_MODE],
       message + ': history entries'
     );
-  }
-
-  /** Creates a user that can use the component and, optionally, only read Accounts. */
-  private static User createUser(Boolean canReadAccounts) {
-    Profile minimumAccess = [
-      SELECT Id
-      FROM Profile
-      WHERE Name = 'Minimum Access - Salesforce'
-      WITH SYSTEM_MODE
-    ];
-    User person = new User(
-      ProfileId = minimumAccess.Id,
-      LastName = 'Lifecycle',
-      Alias = 'lifecyc',
-      Email = 'lifecycle@example.invalid',
-      Username = 'lifecycle' + System.currentTimeMillis() + '@example.invalid',
-      TimeZoneSidKey = 'GMT',
-      LocaleSidKey = 'en_US',
-      LanguageLocaleKey = 'en_US',
-      EmailEncodingKey = 'UTF-8'
-    );
-    System.runAs(new User(Id = UserInfo.getUserId())) {
-      insert as system person;
-      List<Id> permissionSetIds = new List<Id>{
-        [
-          SELECT Id
-          FROM PermissionSet
-          WHERE Name = 'LifecycleUser'
-          WITH SYSTEM_MODE
-        ]
-        .Id
-      };
-      if (canReadAccounts) {
-        PermissionSet accountReader = new PermissionSet(
-          Name = 'LifecycleTestAccountReader',
-          Label = 'Lifecycle Test Account Reader'
-        );
-        insert as system accountReader;
-        insert as system new ObjectPermissions(
-          ParentId = accountReader.Id,
-          SObjectType = 'Account',
-          PermissionsRead = true
-        );
-        permissionSetIds.add(accountReader.Id);
-      }
-      List<PermissionSetAssignment> assignments = new List<PermissionSetAssignment>();
-      for (Id permissionSetId : permissionSetIds) {
-        assignments.add(
-          new PermissionSetAssignment(
-            AssigneeId = person.Id,
-            PermissionSetId = permissionSetId
-          )
-        );
-      }
-      insert as system assignments;
-    }
-    return person;
   }
 
   private static void assertClosedIsNotCreated(SObject record) {
@@ -179,6 +142,53 @@ private with sharing class LifecycleServiceTest {
   }
 
   @IsTest
+  static void openLifecycleReturnsPendingFields() {
+    Id recordId = accountIds(1).iterator().next();
+    LifecycleState state = openOne(recordId, new ProcessStub());
+    Assert.areEqual(1, state.pending.fields.size(), 'Description is missing');
+    Assert.areEqual(
+      'Description',
+      state.pending.fields[0].apiName,
+      'Unexpected field'
+    );
+
+    update as system new Account(Id = recordId, Description = 'Filled');
+    state = openOne(recordId, new ProcessStub());
+    Assert.isFalse(state.pending.hasAny(), 'Filled field is not pending');
+  }
+
+  @IsTest
+  static void finishedLifecycleHasNoPendingFields() {
+    for (String status : new List<String>{ 'Completed', 'Cancelled' }) {
+      Id recordId = new List<Id>(accountIds(2))[status == 'Completed' ? 0 : 1];
+      LifecycleState state = openOne(recordId, new ProcessStub());
+      update as system new Lifecycle__c(
+        Id = state.lifecycleId,
+        Status__c = status
+      );
+      state = openOne(recordId, new ProcessStub());
+      Assert.areEqual(status, state.status, 'Unexpected status');
+      Assert.isNull(state.pending, status + ' must not be evaluated');
+    }
+  }
+
+  @IsTest
+  static void stageMissingFromConfigurationFails() {
+    Id recordId = accountIds(1).iterator().next();
+    LifecycleState state = openOne(recordId, new ProcessStub());
+    update as system new Lifecycle__c(
+      Id = state.lifecycleId,
+      CurrentStageKey__c = 'removed'
+    );
+    try {
+      openOne(recordId, new ProcessStub());
+      Assert.fail('Expected LifecycleConfigException');
+    } catch (LifecycleConfigException e) {
+      Assert.isTrue(e.getMessage().contains('"removed"'), e.getMessage());
+    }
+  }
+
+  @IsTest
   static void nextOpeningKeepsOriginalVersion() {
     Id recordId = accountIds(1).iterator().next();
     ProcessStub process = new ProcessStub();
@@ -199,7 +209,8 @@ private with sharing class LifecycleServiceTest {
 
     LifecycleState loser = new LifecycleService(
         new RaceSelectorStub(),
-        new ProcessStub()
+        new ProcessStub(),
+        new LifecyclePendingService()
       )
       .getOrCreate(new Set<Id>{ recordId }, PROCESS_NAME)
       .get(recordId);
@@ -210,7 +221,7 @@ private with sharing class LifecycleServiceTest {
 
   @IsTest
   static void readOnlyUsersCreateAndShareTheLifecycle() {
-    User reader = createUser(true);
+    User reader = LifecycleTestFactory.createUser(true);
     Id recordId = accountIds(1).iterator().next();
     System.runAs(new User(Id = UserInfo.getUserId())) {
       update as system new Account(Id = recordId, OwnerId = reader.Id);
@@ -233,7 +244,7 @@ private with sharing class LifecycleServiceTest {
 
   @IsTest
   static void userWithoutReadAccessCreatesNothing() {
-    User stranger = createUser(false);
+    User stranger = LifecycleTestFactory.createUser(false);
     Id recordId = accountIds(1).iterator().next();
 
     System.runAs(stranger) {
@@ -414,7 +425,7 @@ private with sharing class LifecycleServiceTest {
       states.get(existing.recordId).lifecycleId,
       'Existing Lifecycle must be kept'
     );
-    Assert.areEqual(3, queries, 'Queries must not grow with the batch');
+    Assert.areEqual(4, queries, 'Queries must not grow with the batch');
     assertCounts(BULK_SIZE, 'One per record');
   }
 
@@ -438,7 +449,7 @@ private with sharing class LifecycleServiceTest {
       selector.getSObjectType(),
       'Unexpected object type'
     );
-    System.runAs(createUser(false)) {
+    System.runAs(LifecycleTestFactory.createUser(false)) {
       Assert.areEqual(
         0,
         countReadable(selector, state.lifecycleId),

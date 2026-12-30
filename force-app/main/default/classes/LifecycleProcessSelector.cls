@@ -25,6 +25,13 @@ public with sharing class LifecycleProcessSelector implements ISelector, ILifecy
 
   /** Devolve todas as versões do processo, ativas ou não. */
   public List<LifecycleProcess__mdt> selectByProcess(String processName) {
+    return selectByProcesses(new Set<String>{ processName });
+  }
+
+  /** Devolve todas as versões dos processos, ativas ou não. */
+  public List<LifecycleProcess__mdt> selectByProcesses(
+    Set<String> processNames
+  ) {
     return [
       SELECT
         Id,
@@ -34,7 +41,7 @@ public with sharing class LifecycleProcessSelector implements ISelector, ILifecy
         IsActive__c,
         Configuration__c
       FROM LifecycleProcess__mdt
-      WHERE Process__c = :processName
+      WHERE Process__c IN :processNames
       WITH USER_MODE
     ];
   }

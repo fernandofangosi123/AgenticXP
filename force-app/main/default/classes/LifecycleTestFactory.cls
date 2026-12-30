@@ -1,0 +1,71 @@
+/**
+ * Dados compartilhados pelos testes do Lifecycle.
+ */
+@IsTest
+public with sharing class LifecycleTestFactory {
+  /**
+   * Cria um usuário com o permission set LifecycleUser. Se pedido, ele também lê Account, mas, entre
+   * os campos opcionais, só Description.
+   */
+  public static User createUser(Boolean canReadAccounts) {
+    Profile minimumAccess = [
+      SELECT Id
+      FROM Profile
+      WHERE Name = 'Minimum Access - Salesforce'
+      WITH SYSTEM_MODE
+    ];
+    User person = new User(
+      ProfileId = minimumAccess.Id,
+      LastName = 'Lifecycle',
+      Alias = 'lifecyc',
+      Email = 'lifecycle@example.invalid',
+      Username = 'lifecycle' + System.currentTimeMillis() + '@example.invalid',
+      TimeZoneSidKey = 'GMT',
+      LocaleSidKey = 'en_US',
+      LanguageLocaleKey = 'en_US',
+      EmailEncodingKey = 'UTF-8'
+    );
+    System.runAs(new User(Id = UserInfo.getUserId())) {
+      insert as system person;
+      List<Id> permissionSetIds = new List<Id>{
+        [
+          SELECT Id
+          FROM PermissionSet
+          WHERE Name = 'LifecycleUser'
+          WITH SYSTEM_MODE
+        ]
+        .Id
+      };
+      if (canReadAccounts) {
+        PermissionSet accountReader = new PermissionSet(
+          Name = 'LifecycleTestAccountReader',
+          Label = 'Lifecycle Test Account Reader'
+        );
+        insert as system accountReader;
+        insert as system new ObjectPermissions(
+          ParentId = accountReader.Id,
+          SObjectType = 'Account',
+          PermissionsRead = true
+        );
+        insert as system new FieldPermissions(
+          ParentId = accountReader.Id,
+          SObjectType = 'Account',
+          Field = 'Account.Description',
+          PermissionsRead = true
+        );
+        permissionSetIds.add(accountReader.Id);
+      }
+      List<PermissionSetAssignment> assignments = new List<PermissionSetAssignment>();
+      for (Id permissionSetId : permissionSetIds) {
+        assignments.add(
+          new PermissionSetAssignment(
+            AssigneeId = person.Id,
+            PermissionSetId = permissionSetId
+          )
+        );
+      }
+      insert as system assignments;
+    }
+    return person;
+  }
+}

@@ -6,19 +6,26 @@ public with sharing class LifecycleService implements ILifecycleService {
 
   private final ILifecycleSelector selector;
   private final ILifecycleProcessService processService;
+  private final ILifecyclePendingService pendingService;
 
   /** Usa as dependências padrão. */
   public LifecycleService() {
-    this(new LifecycleSelector(), new LifecycleProcessService());
+    this(
+      new LifecycleSelector(),
+      new LifecycleProcessService(),
+      new LifecyclePendingService()
+    );
   }
 
   @TestVisible
   private LifecycleService(
     ILifecycleSelector selector,
-    ILifecycleProcessService processService
+    ILifecycleProcessService processService,
+    ILifecyclePendingService pendingService
   ) {
     this.selector = selector;
     this.processService = processService;
+    this.pendingService = pendingService;
   }
 
   /** Devolve o Lifecycle de cada registro e cria os que faltam. */
@@ -35,9 +42,20 @@ public with sharing class LifecycleService implements ILifecycleService {
     requireReadAccess(recordIds, sourceSelector);
 
     addExisting(states, recordIds, processName);
+    addMissing(states, recordIds, processName, sourceSelector);
+    addPending(states.values(), objectType);
+    return states;
+  }
+
+  private void addMissing(
+    Map<Id, LifecycleState> states,
+    Set<Id> recordIds,
+    String processName,
+    SourceRecordSelector sourceSelector
+  ) {
     Set<Id> missingIds = missingFrom(states, recordIds);
     if (missingIds.isEmpty()) {
-      return states;
+      return;
     }
     for (Id closedId : sourceSelector.selectClosedIds(missingIds)) {
       LifecycleState state = new LifecycleState();
@@ -47,14 +65,73 @@ public with sharing class LifecycleService implements ILifecycleService {
     }
     missingIds = missingFrom(states, recordIds);
     if (!missingIds.isEmpty()) {
-      create(missingIds, processName, objectType);
+      create(missingIds, processName, sourceSelector.getSObjectType());
       // Relê do banco: outro usuário pode ter criado o Lifecycle ao mesmo tempo.
       addExisting(states, missingIds, processName);
       if (!missingFrom(states, recordIds).isEmpty()) {
         throw new LifecycleException('The Lifecycle could not be created.');
       }
     }
-    return states;
+  }
+
+  // Só um Lifecycle em aberto tem pendências: os demais não mudam mais.
+  private void addPending(
+    List<LifecycleState> states,
+    Schema.SObjectType objectType
+  ) {
+    List<LifecycleState> openStates = new List<LifecycleState>();
+    Map<String, Set<Integer>> versionsByProcess = new Map<String, Set<Integer>>();
+    for (LifecycleState state : states) {
+      if (state.status != STATUS_OPEN) {
+        continue;
+      }
+      openStates.add(state);
+      if (!versionsByProcess.containsKey(state.processName)) {
+        versionsByProcess.put(state.processName, new Set<Integer>());
+      }
+      versionsByProcess.get(state.processName).add(state.version);
+    }
+    if (openStates.isEmpty()) {
+      return;
+    }
+
+    Map<String, LifecycleProcessConfig> configs = processService.getVersions(
+      versionsByProcess,
+      objectType
+    );
+    Map<Id, LifecycleProcessConfig.Stage> stageByRecordId = new Map<Id, LifecycleProcessConfig.Stage>();
+    for (LifecycleState state : openStates) {
+      stageByRecordId.put(state.recordId, requireCurrentStage(state, configs));
+    }
+    Map<Id, LifecyclePending> pendingByRecordId = pendingService.evaluate(
+      stageByRecordId,
+      objectType
+    );
+    for (LifecycleState state : openStates) {
+      state.pending = pendingByRecordId.get(state.recordId);
+    }
+  }
+
+  private LifecycleProcessConfig.Stage requireCurrentStage(
+    LifecycleState state,
+    Map<String, LifecycleProcessConfig> configs
+  ) {
+    LifecycleProcessConfig.Stage stage = configs.get(
+        LifecycleProcessConfig.keyOf(state.processName, state.version)
+      )
+      .getStage(state.currentStageKey);
+    if (stage == null) {
+      throw new LifecycleConfigException(
+        'Process "' +
+          state.processName +
+          '", version ' +
+          state.version +
+          ': the current stage "' +
+          state.currentStageKey +
+          '" does not exist. Restore it in that version.'
+      );
+    }
+    return stage;
   }
 
   private Schema.SObjectType requireSingleType(Set<Id> recordIds) {

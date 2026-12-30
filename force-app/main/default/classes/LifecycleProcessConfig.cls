@@ -6,6 +6,21 @@ public class LifecycleProcessConfig {
   public Integer version;
   public List<Stage> stages;
 
+  /** Identifica uma versão, sem diferenciar maiúsculas no nome do processo, como no SOQL. */
+  public static String keyOf(String processName, Integer version) {
+    return processName?.toLowerCase() + '|' + version;
+  }
+
+  /** Devolve o stage com a key informada, ou nulo. */
+  public Stage getStage(String key) {
+    for (Stage stage : stages) {
+      if (stage.key.equals(key)) {
+        return stage;
+      }
+    }
+    return null;
+  }
+
   /** Stage do processo, com os mesmos nomes de atributo do JSON. */
   public class Stage {
     public String key;
