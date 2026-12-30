@@ -35,24 +35,6 @@ private with sharing class CaseTriggerHandlerTest {
     return records;
   }
 
-  private static void openLifecycles(List<Case> records) {
-    List<Lifecycle__c> lifecycles = new List<Lifecycle__c>();
-    for (Case record : records) {
-      lifecycles.add(
-        new Lifecycle__c(
-          RecordId__c = record.Id,
-          ObjectApiName__c = 'Case',
-          ProcessKey__c = 'Support',
-          ProcessVersion__c = 1,
-          TotalStages__c = 2,
-          CurrentStageKey__c = 'first',
-          Status__c = 'Open'
-        )
-      );
-    }
-    new LifecycleWriter().insertWithFirstEntry(lifecycles);
-  }
-
   private static List<Database.SaveResult> changeStatus(
     List<Case> records,
     String status
@@ -96,7 +78,7 @@ private with sharing class CaseTriggerHandlerTest {
   static void openLifecycleBlocksTheClosure() {
     System.runAs(LifecycleTestFactory.createUser(false)) {
       List<Case> records = insertCases(1);
-      openLifecycles(records);
+      LifecycleTestFactory.openLifecycles(records);
 
       Test.startTest();
       Database.SaveResult result = changeStatus(records, closedStatus())[0];
@@ -119,7 +101,7 @@ private with sharing class CaseTriggerHandlerTest {
     List<Case> records;
     System.runAs(person) {
       records = insertCases(1);
-      openLifecycles(records);
+      LifecycleTestFactory.openLifecycles(records);
     }
     for (String status : new List<String>{ 'Completed', 'Cancelled' }) {
       Savepoint beforeStatus = Database.setSavepoint();
@@ -147,7 +129,7 @@ private with sharing class CaseTriggerHandlerTest {
   static void overrideClosesTheCaseAndCancelsTheLifecycle() {
     System.runAs(LifecycleTestFactory.createClosureOverrider()) {
       List<Case> records = insertCases(1);
-      openLifecycles(records);
+      LifecycleTestFactory.openLifecycles(records);
       changeStatus(records, closedStatus());
       Assert.areEqual(1, countClosedCases(), 'The case must be closed');
     }
@@ -165,7 +147,7 @@ private with sharing class CaseTriggerHandlerTest {
     List<Case> records;
     System.runAs(person) {
       records = insertCases(1);
-      openLifecycles(records);
+      LifecycleTestFactory.openLifecycles(records);
     }
     LifecycleStageHistory__c entry = [
       SELECT Id, EnteredAt__c
@@ -189,7 +171,7 @@ private with sharing class CaseTriggerHandlerTest {
   static void reopeningKeepsTheLifecycle() {
     System.runAs(LifecycleTestFactory.createClosureOverrider()) {
       List<Case> records = insertCases(1);
-      openLifecycles(records);
+      LifecycleTestFactory.openLifecycles(records);
       changeStatus(records, closedStatus());
 
       changeStatus(records, openStatus());
@@ -203,7 +185,7 @@ private with sharing class CaseTriggerHandlerTest {
   static void openChangesIgnoreTheLifecycle() {
     System.runAs(LifecycleTestFactory.createUser(false)) {
       List<Case> records = insertCases(1);
-      openLifecycles(records);
+      LifecycleTestFactory.openLifecycles(records);
       update as system new Case(Id = records[0].Id, Subject = 'Changed');
       Assert.areEqual(
         'Changed',
@@ -219,7 +201,7 @@ private with sharing class CaseTriggerHandlerTest {
     System.runAs(LifecycleTestFactory.createUser(false)) {
       List<Case> records = insertCases(1);
       changeStatus(records, closedStatus());
-      openLifecycles(records);
+      LifecycleTestFactory.openLifecycles(records);
       update as system new Case(Id = records[0].Id, Subject = 'Changed');
       Assert.areEqual(1, countClosedCases(), 'The case must remain closed');
     }
@@ -234,7 +216,7 @@ private with sharing class CaseTriggerHandlerTest {
       for (Integer i = 0; i < BULK_SIZE; i += 2) {
         withLifecycle.add(records[i]);
       }
-      openLifecycles(withLifecycle);
+      LifecycleTestFactory.openLifecycles(withLifecycle);
 
       Test.startTest();
       List<Database.SaveResult> results = changeStatus(records, closedStatus());
@@ -255,7 +237,7 @@ private with sharing class CaseTriggerHandlerTest {
   static void overrideCancelsInBulk() {
     System.runAs(LifecycleTestFactory.createClosureOverrider()) {
       List<Case> records = insertCases(BULK_SIZE);
-      openLifecycles(records);
+      LifecycleTestFactory.openLifecycles(records);
 
       Test.startTest();
       changeStatus(records, closedStatus());

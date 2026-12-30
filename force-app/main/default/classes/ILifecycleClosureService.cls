@@ -8,4 +8,9 @@ public interface ILifecycleClosureService {
    * barrado: os Lifecycles em aberto são cancelados.
    */
   Set<Id> enforce(Set<Id> recordIds);
+  /**
+   * Cancela os Lifecycles em aberto dos registros, sem exigir a Custom Permission. Para fechamentos
+   * sempre permitidos, como a perda de uma Opportunity.
+   */
+  void cancelOpen(Set<Id> recordIds);
 }
