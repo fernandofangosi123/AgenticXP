@@ -80,6 +80,15 @@ erDiagram
 - A Custom Permission `CloseWithOpenLifecycle` é a mesma do Case: com ela, a Opportunity é ganha e o Lifecycle em aberto passa a `Cancelled`.
 - Ganho e perda são identificados por `IsWon` e `IsClosed`, sem nomes de stage no código. Reabrir a Opportunity não altera o Lifecycle.
 
+### Componente na Record Page
+
+- `lifecycleTracker` é o componente exposto, e sua única propriedade é o nome do processo. `lifecycleStagePanel` mostra os campos de um stage. Por enquanto, o componente só é oferecido para desktop.
+- `LifecycleController.openRecord` devolve os stages da versão gravada, também em Lifecycles concluídos e cancelados. Os campos que o usuário não pode ler não são enviados; só entram no total de pendências.
+- Um erro de configuração volta em `configurationError`, e não como exceção, para a página distingui-lo de uma falha inesperada. O que tiver sido gravado na chamada é desfeito.
+- Clicar em um stage muda só o que é exibido. A trilha segue o padrão de abas: setas, Home e End percorrem os stages.
+- O blueprint de Path do SLDS não comporta ícone, situação e pendências em cada stage; por isso a trilha tem CSS próprio, com styling hooks.
+- Os textos ficam em Custom Labels em inglês, com tradução `pt_BR`. A org de destino precisa ter o Translation Workbench ativo.
+
 ### Configuração após o deploy
 
 Em **Setup → Sharing Settings → Edit**, desmarque **Grant Access Using Hierarchies** em Lifecycle e salve antes de liberar o acesso. Essa opção não está definida nos XML do pacote. Verifique com um superior sem compartilhamento explícito se o Lifecycle do subordinado e suas passagens permanecem privados.

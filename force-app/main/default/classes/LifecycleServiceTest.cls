@@ -8,6 +8,7 @@ private with sharing class LifecycleServiceTest {
   private class ProcessStub implements ILifecycleProcessService {
     private Integer activeVersion = 1;
     private Boolean hasError = false;
+    private String extraField = '';
 
     public LifecycleProcessConfig getActiveVersion(
       String processName,
@@ -41,7 +42,9 @@ private with sharing class LifecycleServiceTest {
       Schema.SObjectType objectType
     ) {
       LifecycleProcessConfig config = (LifecycleProcessConfig) JSON.deserialize(
-        '{"stages":[{"key":"first","fields":[{"apiName":"Description","required":true}]},{"key":"second","fields":[]}]}',
+        '{"stages":[{"key":"first","fields":[{"apiName":"Description","required":true}' +
+          extraField +
+          ']},{"key":"second","fields":[]}]}',
         LifecycleProcessConfig.class
       );
       config.processName = processName;
@@ -115,6 +118,7 @@ private with sharing class LifecycleServiceTest {
     LifecycleState state = openOne(record.Id, new ProcessStub());
     Assert.isTrue(state.isClosedWithoutLifecycle, 'Must report the closed one');
     Assert.isNull(state.lifecycleId, 'Closed record must have no Lifecycle');
+    Assert.isTrue(state.stages.isEmpty(), 'Closed record must have no stages');
     assertCounts(0, 'Closed record must create nothing');
   }
 
@@ -162,6 +166,51 @@ private with sharing class LifecycleServiceTest {
   }
 
   @IsTest
+  static void stagesAreReturnedInOrder() {
+    LifecycleState state = openOne(
+      accountIds(1).iterator().next(),
+      new ProcessStub()
+    );
+    Assert.areEqual(2, state.stages.size(), 'Unexpected number of stages');
+    Assert.areEqual('first', state.stages[0].key, 'Unexpected first stage');
+    Assert.areEqual('second', state.stages[1].key, 'Unexpected second stage');
+    Assert.areEqual(
+      'Description',
+      state.stages[0].fields[0].apiName,
+      'Unexpected field'
+    );
+    Assert.isTrue(state.stages[0].fields[0].required, 'Must be required');
+  }
+
+  @IsTest
+  static void stagesOmitFieldsTheUserCannotRead() {
+    User reader = LifecycleTestFactory.createUser(true);
+    Id recordId = accountIds(1).iterator().next();
+    System.runAs(new User(Id = UserInfo.getUserId())) {
+      update as system new Account(Id = recordId, OwnerId = reader.Id);
+    }
+    ProcessStub process = new ProcessStub();
+    process.extraField = ',{"apiName":"Industry","required":true}';
+
+    LifecycleState state;
+    System.runAs(reader) {
+      state = openOne(recordId, process);
+    }
+
+    Assert.areEqual(
+      1,
+      state.stages[0].fields.size(),
+      'Industry must be left out'
+    );
+    Assert.areEqual(
+      'Description',
+      state.stages[0].fields[0].apiName,
+      'Only the readable field must be returned'
+    );
+    Assert.areEqual(2, state.pending.total, 'Hidden fields count as pending');
+  }
+
+  @IsTest
   static void finishedLifecycleHasNoPendingFields() {
     for (String status : new List<String>{ 'Completed', 'Cancelled' }) {
       Id recordId = new List<Id>(accountIds(2))[status == 'Completed' ? 0 : 1];
@@ -173,6 +222,7 @@ private with sharing class LifecycleServiceTest {
       state = openOne(recordId, new ProcessStub());
       Assert.areEqual(status, state.status, 'Unexpected status');
       Assert.isNull(state.pending, status + ' must not be evaluated');
+      Assert.areEqual(2, state.stages.size(), status + ' must keep the stages');
     }
   }
 

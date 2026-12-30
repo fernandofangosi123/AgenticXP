@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+<labels><fullName>LifecycleTitle</fullName><categories
+    >Lifecycle</categories><language>en_US</language><protected
+    >false</protected><shortDescription
+    >Title of the Lifecycle component.</shortDescription><value
+    >Lifecycle</value></labels>
+<labels><fullName>LifecycleLoading</fullName><categories
+    >Lifecycle</categories><language>en_US</language><protected
+    >false</protected><shortDescription
+    >Text read by screen readers while the Lifecycle loads.</shortDescription><value
+    >Loading the Lifecycle</value></labels>
+<labels><fullName>LifecycleStages</fullName><categories
+    >Lifecycle</categories><language>en_US</language><protected
+    >false</protected><shortDescription
+    >Accessible name of the stage path.</shortDescription><value
+    >Lifecycle stages</value></labels>
+<labels><fullName>LifecycleStageCompleted</fullName><categories
+    >Lifecycle</categories><language>en_US</language><protected
+    >false</protected><shortDescription
+    >Situation of a stage already completed.</shortDescription><value
+    >Completed</value></labels>
+<labels><fullName>LifecycleStageCurrent</fullName><categories
+    >Lifecycle</categories><language>en_US</language><protected
+    >false</protected><shortDescription
+    >Situation of the current stage.</shortDescription><value
+    >Current</value></labels>
+<labels><fullName>LifecycleStageUpcoming</fullName><categories
+    >Lifecycle</categories><language>en_US</language><protected
+    >false</protected><shortDescription
+    >Situation of a stage not reached yet.</shortDescription><value
+    >Upcoming</value></labels>
+<labels><fullName>LifecycleStageCancelled</fullName><categories
+    >Lifecycle</categories><language>en_US</language><protected
+    >false</protected><shortDescription
+    >Situation of the stage in which the Lifecycle was cancelled.</shortDescription><value
+    >Cancelled</value></labels>
+<labels><fullName>LifecycleStageNotReached</fullName><categories
+    >Lifecycle</categories><language>en_US</language><protected
+    >false</protected><shortDescription
+    >Situation of the stages after a cancelled one.</shortDescription><value
+    >Not reached</value></labels>
+<labels><fullName>LifecyclePendingCount</fullName><categories
+    >Lifecycle</categories><language>en_US</language><protected
+    >false</protected><shortDescription
+    >Number of pending required fields. {0} is the number.</shortDescription><value
+    >Pending: {0}</value></labels>
+<labels><fullName>LifecycleConfigurationErrorTitle</fullName><categories
+    >Lifecycle</categories><language>en_US</language><protected
+    >false</protected><shortDescription
+    >Title shown when the process configuration is wrong.</shortDescription><value
+    >The Lifecycle configuration has an error</value></labels>
+<labels><fullName>LifecycleConfigurationErrorHelp</fullName><categories
+    >Lifecycle</categories><language>en_US</language><protected
+    >false</protected><shortDescription
+    >Text shown before the configuration error details.</shortDescription><value
+    >Send this message to your administrator:</value></labels>
+<labels><fullName>LifecycleErrorTitle</fullName><categories
+    >Lifecycle</categories><language>en_US</language><protected
+    >false</protected><shortDescription
+    >Title shown when loading fails unexpectedly.</shortDescription><value
+    >The Lifecycle could not be loaded</value></labels>
+<labels><fullName>LifecycleRetry</fullName><categories
+    >Lifecycle</categories><language>en_US</language><protected
+    >false</protected><shortDescription
+    >Button that loads the Lifecycle again.</shortDescription><value
+    >Try again</value></labels>
+<labels><fullName>LifecycleCompletedMessage</fullName><categories
+    >Lifecycle</categories><language>en_US</language><protected
+    >false</protected><shortDescription
+    >Message shown when the Lifecycle is completed.</shortDescription><value
+    >This Lifecycle is completed.</value></labels>
+<labels><fullName>LifecycleCancelledMessage</fullName><categories
+    >Lifecycle</categories><language>en_US</language><protected
+    >false</protected><shortDescription
+    >Message shown when the Lifecycle is cancelled.</shortDescription><value
+    >This Lifecycle was cancelled.</value></labels>
+<labels><fullName>LifecycleClosedRecordMessage</fullName><categories
+    >Lifecycle</categories><language>en_US</language><protected
+    >false</protected><shortDescription
+    >Message shown for a closed record that never had a Lifecycle.</shortDescription><value
+    >This record was closed without a Lifecycle.</value></labels>
+<labels><fullName>LifecycleNoFields</fullName><categories
+    >Lifecycle</categories><language>en_US</language><protected
+    >false</protected><shortDescription
+    >Message shown when a stage has no visible fields.</shortDescription><value
+    >This stage has no fields to show.</value></labels>
+</CustomLabels>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Translations xmlns="http://soap.sforce.com/2006/04/metadata">
+<customLabels><label>Lifecycle</label><name>LifecycleTitle</name></customLabels>
+<customLabels><label>Carregando o Lifecycle</label><name
+    >LifecycleLoading</name></customLabels>
+<customLabels><label>Stages do Lifecycle</label><name
+    >LifecycleStages</name></customLabels>
+<customLabels><label>Concluído</label><name
+    >LifecycleStageCompleted</name></customLabels>
+<customLabels><label>Atual</label><name
+    >LifecycleStageCurrent</name></customLabels>
+<customLabels><label>Futuro</label><name
+    >LifecycleStageUpcoming</name></customLabels>
+<customLabels><label>Cancelado</label><name
+    >LifecycleStageCancelled</name></customLabels>
+<customLabels><label>Não alcançado</label><name
+    >LifecycleStageNotReached</name></customLabels>
+<customLabels><label>Pendências: {0}</label><name
+    >LifecyclePendingCount</name></customLabels>
+<customLabels><label>A configuração do Lifecycle tem um erro</label><name
+    >LifecycleConfigurationErrorTitle</name></customLabels>
+<customLabels><label>Envie esta mensagem ao administrador:</label><name
+    >LifecycleConfigurationErrorHelp</name></customLabels>
+<customLabels><label>Não foi possível carregar o Lifecycle</label><name
+    >LifecycleErrorTitle</name></customLabels>
+<customLabels><label>Tentar novamente</label><name
+    >LifecycleRetry</name></customLabels>
+<customLabels><label>Este Lifecycle foi concluído.</label><name
+    >LifecycleCompletedMessage</name></customLabels>
+<customLabels><label>Este Lifecycle foi cancelado.</label><name
+    >LifecycleCancelledMessage</name></customLabels>
+<customLabels><label>Este registro foi encerrado sem Lifecycle.</label><name
+    >LifecycleClosedRecordMessage</name></customLabels>
+<customLabels><label>Este stage não tem campos para mostrar.</label><name
+    >LifecycleNoFields</name></customLabels>
+</Translations>

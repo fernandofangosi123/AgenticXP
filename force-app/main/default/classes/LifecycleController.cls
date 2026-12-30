@@ -5,15 +5,26 @@ public with sharing class LifecycleController {
   @TestVisible
   private static ILifecycleService service = new LifecycleService();
 
-  /** Devolve o Lifecycle do registro e o cria na primeira abertura. */
+  /**
+   * Devolve o Lifecycle do registro e o cria na primeira abertura. Um erro de configuração volta em
+   * configurationError, para a página distingui-lo de uma falha inesperada.
+   */
   @AuraEnabled
   public static LifecycleState openRecord(Id recordId, String processName) {
     if (recordId == null || String.isBlank(processName)) {
       throw handled('Enter the record and the process name.', null);
     }
+    Savepoint beforeOpen = Database.setSavepoint();
     try {
       return service.getOrCreate(new Set<Id>{ recordId }, processName)
         .get(recordId);
+    } catch (LifecycleConfigException e) {
+      // Sem exceção para a página, a plataforma não desfaria sozinha um Lifecycle já inserido.
+      Database.rollback(beforeOpen);
+      LifecycleState state = new LifecycleState();
+      state.recordId = recordId;
+      state.configurationError = e.getMessage();
+      return state;
     } catch (Exception e) {
       throw toHandled(
         e,

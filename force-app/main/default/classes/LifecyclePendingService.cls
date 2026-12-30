@@ -76,6 +76,7 @@ public with sharing class LifecyclePendingService implements ILifecyclePendingSe
     LifecyclePending pending,
     Schema.DescribeFieldResult fieldDescribe
   ) {
+    pending.total++;
     if (!fieldDescribe.isAccessible()) {
       pending.hiddenFieldWarning = HIDDEN_FIELD_WARNING;
       return;
