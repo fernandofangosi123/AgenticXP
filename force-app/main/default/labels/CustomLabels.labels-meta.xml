@@ -110,4 +110,34 @@
     >false</protected><shortDescription
     >Message shown when updating the Lifecycle fails.</shortDescription><value
     >The Lifecycle could not be updated. Refresh the page to see its current situation.</value></labels>
+<labels><fullName>LifecycleAdvance</fullName><categories
+    >Lifecycle</categories><language>en_US</language><protected
+    >false</protected><shortDescription
+    >Button that moves the Lifecycle to the next stage.</shortDescription><value
+    >Advance</value></labels>
+<labels><fullName>LifecycleComplete</fullName><categories
+    >Lifecycle</categories><language>en_US</language><protected
+    >false</protected><shortDescription
+    >Button that completes the last stage of the Lifecycle.</shortDescription><value
+    >Complete</value></labels>
+<labels><fullName>LifecycleDiscard</fullName><categories
+    >Lifecycle</categories><language>en_US</language><protected
+    >false</protected><shortDescription
+    >Button that undoes the changes not saved yet.</shortDescription><value
+    >Discard changes</value></labels>
+<labels><fullName>LifecycleUnsavedReason</fullName><categories
+    >Lifecycle</categories><language>en_US</language><protected
+    >false</protected><shortDescription
+    >Reason why the user cannot advance with unsaved changes.</shortDescription><value
+    >Save or discard your changes before moving forward.</value></labels>
+<labels><fullName>LifecyclePendingReason</fullName><categories
+    >Lifecycle</categories><language>en_US</language><protected
+    >false</protected><shortDescription
+    >Reason why the user cannot advance with pending fields.</shortDescription><value
+    >Complete the pending fields before moving forward.</value></labels>
+<labels><fullName>LifecycleAdvanceError</fullName><categories
+    >Lifecycle</categories><language>en_US</language><protected
+    >false</protected><shortDescription
+    >Message shown when advancing fails without details.</shortDescription><value
+    >The stage could not be changed.</value></labels>
 </CustomLabels>

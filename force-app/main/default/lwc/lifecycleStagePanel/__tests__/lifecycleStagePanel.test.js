@@ -86,7 +86,7 @@ describe("c-lifecycle-stage-panel", () => {
     element.addEventListener("saved", onSaved);
     element.addEventListener("lightning__showtoast", onToast);
     const form = element.shadowRoot.querySelector("lightning-record-edit-form");
-    const button = element.shadowRoot.querySelector("lightning-button");
+    const button = element.shadowRoot.querySelector('[data-id="save"]');
 
     form.dispatchEvent(new CustomEvent("submit"));
     await Promise.resolve();
@@ -116,10 +116,104 @@ describe("c-lifecycle-stage-panel", () => {
       input
     );
     expect(input.value).toBe("Typed");
-    expect(element.shadowRoot.querySelector("lightning-button").disabled).toBe(
+    expect(element.shadowRoot.querySelector('[data-id="save"]').disabled).toBe(
       false
     );
     expect(onSaved).not.toHaveBeenCalled();
+  });
+
+  describe("advance button", () => {
+    const FIELDS = [{ apiName: "Name", required: true }];
+    const PENDING = { fields: [{ apiName: "Name", label: "Name" }], total: 1 };
+    const find = (element, id) =>
+      element.shadowRoot.querySelector(`[data-id="${id}"]`);
+
+    function createStage(blockOnPending, properties) {
+      const element = createPanel(FIELDS, { isEditable: true, ...properties });
+      element.stage = { key: "first", blockOnPending, fields: FIELDS };
+      return element;
+    }
+
+    it("is hidden from who cannot edit", () => {
+      expect(find(createPanel(FIELDS), "advance")).toBeNull();
+    });
+
+    it("asks to advance", async () => {
+      const element = createStage(true);
+      const onAdvance = jest.fn();
+      element.addEventListener("advance", onAdvance);
+      await Promise.resolve();
+      expect(find(element, "advance").label).toBe("c.LifecycleAdvance");
+      expect(find(element, "advance").disabled).toBe(false);
+      expect(find(element, "block-reason")).toBeNull();
+      find(element, "advance").click();
+      expect(onAdvance).toHaveBeenCalledTimes(1);
+    });
+
+    it("is also shown in a stage without fields", () => {
+      const element = createPanel([], { isEditable: true });
+      expect(find(element, "advance")).not.toBeNull();
+    });
+
+    it("offers to complete the last stage", () => {
+      const element = createStage(true, { isLast: true });
+      expect(find(element, "advance").label).toBe("c.LifecycleComplete");
+    });
+
+    it("is blocked by pending fields, with the reason", async () => {
+      const element = createStage(true, { pending: PENDING });
+      await Promise.resolve();
+      expect(find(element, "advance").disabled).toBe(true);
+      expect(find(element, "block-reason").textContent).toBe(
+        "c.LifecyclePendingReason"
+      );
+    });
+
+    it("ignores pending fields in a stage that does not block", async () => {
+      const element = createStage(false, { pending: PENDING });
+      await Promise.resolve();
+      expect(find(element, "advance").disabled).toBe(false);
+      expect(find(element, "block-reason")).toBeNull();
+    });
+
+    it("is disabled while advancing", async () => {
+      const element = createStage(true, { isAdvancing: true });
+      await Promise.resolve();
+      expect(find(element, "advance").disabled).toBe(true);
+      expect(find(element, "save").disabled).toBe(true);
+    });
+
+    it("is blocked by unsaved changes until they are saved", async () => {
+      const element = createStage(true);
+      element.shadowRoot
+        .querySelector("lightning-input-field")
+        .dispatchEvent(new CustomEvent("change"));
+      await Promise.resolve();
+      expect(find(element, "advance").disabled).toBe(true);
+      expect(find(element, "block-reason").textContent).toBe(
+        "c.LifecycleUnsavedReason"
+      );
+
+      element.shadowRoot
+        .querySelector("lightning-record-edit-form")
+        .dispatchEvent(new CustomEvent("success"));
+      await Promise.resolve();
+      expect(find(element, "advance").disabled).toBe(false);
+    });
+
+    it("is released when the changes are discarded", async () => {
+      const element = createStage(true);
+      const input = element.shadowRoot.querySelector("lightning-input-field");
+      input.reset = jest.fn();
+      expect(find(element, "discard")).toBeNull();
+      input.dispatchEvent(new CustomEvent("change"));
+      await Promise.resolve();
+      find(element, "discard").click();
+      await Promise.resolve();
+      expect(input.reset).toHaveBeenCalledTimes(1);
+      expect(find(element, "advance").disabled).toBe(false);
+      expect(find(element, "discard")).toBeNull();
+    });
   });
 
   it("tells when there are no fields", () => {

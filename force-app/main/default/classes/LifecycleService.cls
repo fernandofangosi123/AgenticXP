@@ -133,7 +133,7 @@ public with sharing class LifecycleService implements ILifecycleService {
         !state.currentStageKey.equals(expectedStageByRecordId.get(recordId))
       ) {
         throw new LifecycleAdvanceException(
-          'The stage has changed since you opened this page. Refresh it to see the current stage.'
+          'Someone else has already changed the stage. Check the current stage before moving forward.'
         );
       }
     }
@@ -308,6 +308,7 @@ public with sharing class LifecycleService implements ILifecycleService {
       view.key = stage.key;
       view.label = stage.label;
       view.icon = stage.icon;
+      view.blockOnPending = stage.blockOnPending;
       for (LifecycleProcessConfig.StageField field : stage.fields) {
         Schema.DescribeFieldResult fieldDescribe = objectFields.get(
             field.apiName.toLowerCase()

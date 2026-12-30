@@ -89,6 +89,8 @@ erDiagram
 - Só os campos do stage atual são editáveis, com o Lifecycle em aberto e acesso de edição ao registro (`canEdit`). A gravação é do Lightning Data Service.
 - Os campos exigidos pelo stage não são marcados como `required` no formulário: isso impediria salvar com pendências. As pendências são sempre recalculadas no servidor, depois de salvar ou quando o registro muda em outra parte da página.
 - O formulário do stage atual fica oculto, e não é removido, durante a consulta a outro stage, para não perder o texto digitado.
+- O botão de avanço só aparece no stage atual, para quem pode editar o registro. Alterações não salvas e pendências que bloqueiam o desabilitam, com o motivo ao lado; o servidor repete a checagem.
+- Se o avanço for recusado, o componente mostra a mensagem e recarrega a situação atual, porque outra pessoa pode ter mudado o stage.
 - O blueprint de Path do SLDS não comporta ícone, situação e pendências em cada stage; por isso a trilha tem CSS próprio, com styling hooks.
 - Os textos ficam em Custom Labels em inglês, com tradução `pt_BR`. A org de destino precisa ter o Translation Workbench ativo.
 

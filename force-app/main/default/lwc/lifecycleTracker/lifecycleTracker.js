@@ -1,5 +1,6 @@
 import { LightningElement, api, wire } from "lwc";
 import { getRecord } from "lightning/uiRecordApi";
+import advanceStage from "@salesforce/apex/LifecycleController.advanceStage";
 import openRecord from "@salesforce/apex/LifecycleController.openRecord";
 import { LABELS } from "./labels";
 
@@ -25,6 +26,9 @@ export default class LifecycleTracker extends LightningElement {
   lifecycle;
   selectedIndex = 0;
   hasRefreshError = false;
+  advanceError;
+  isAdvancing = false;
+  mustFocusStage = false;
   /** Campos do stage atual, no formato do LDS; só muda quando a lista de campos muda. */
   watchedFields;
   isFirstRecordValue = true;
@@ -48,6 +52,14 @@ export default class LifecycleTracker extends LightningElement {
 
   connectedCallback() {
     this.load();
+  }
+
+  // O avanço troca o painel que tinha o foco: sem isto, o teclado voltaria ao início da página.
+  renderedCallback() {
+    if (this.mustFocusStage) {
+      this.mustFocusStage = false;
+      this.template.querySelector('[aria-selected="true"]')?.focus();
+    }
   }
 
   async load() {
@@ -76,6 +88,36 @@ export default class LifecycleTracker extends LightningElement {
     } catch {
       this.hasRefreshError = true;
     }
+  }
+
+  handleSaved() {
+    this.advanceError = undefined;
+    this.refresh();
+  }
+
+  async handleAdvance() {
+    const { currentStageKey, status } = this.lifecycle;
+    this.isAdvancing = true;
+    this.advanceError = undefined;
+    try {
+      const lifecycle = await advanceStage({
+        recordId: this.recordId,
+        processName: this.processName,
+        expectedStageKey: currentStageKey
+      });
+      // Descarta atualizações pedidas antes do avanço, que trariam o stage anterior.
+      this.lastRequest++;
+      this.showLifecycle(lifecycle);
+    } catch (error) {
+      this.advanceError = error?.body?.message ?? LABELS.advanceError;
+      // Outra pessoa pode ter mudado o stage: mostra a situação atual.
+      await this.refresh();
+    } finally {
+      this.isAdvancing = false;
+    }
+    this.mustFocusStage =
+      this.lifecycle.currentStageKey !== currentStageKey ||
+      this.lifecycle.status !== status;
   }
 
   requestLifecycle() {
@@ -167,6 +209,7 @@ export default class LifecycleTracker extends LightningElement {
         stage: this.currentStage,
         pending: this.lifecycle.pending,
         isEditable: this.lifecycle.canEdit && this.lifecycle.status === "Open",
+        isLast: this.currentIndex === this.lifecycle.stages.length - 1,
         className: isCurrentSelected ? "" : "slds-hide"
       }
     ];

@@ -43,6 +43,9 @@ public class LifecycleState {
     public String label;
     @AuraEnabled
     public String icon;
+    /** Indica se as pendências impedem o avanço. */
+    @AuraEnabled
+    public Boolean blockOnPending;
     /** Só os campos que o usuário pode ler. */
     @AuraEnabled
     public List<FieldView> fields = new List<FieldView>();

@@ -155,6 +155,8 @@ private with sharing class LifecycleServiceAdvanceTest {
     Assert.areEqual('Open', state.status, 'Must remain open');
     Assert.areEqual(3, state.stages.size(), 'Must return the stages');
     Assert.isTrue(state.canEdit, 'Who advances can edit');
+    Assert.isTrue(state.stages[0].blockOnPending, 'First stage must block');
+    Assert.isFalse(state.stages[1].blockOnPending, 'Second must not block');
     Assert.areEqual(
       'Site',
       state.pending.fields[0].apiName,
@@ -232,9 +234,9 @@ private with sharing class LifecycleServiceAdvanceTest {
   static void changedStageIsRefused() {
     Id recordId = openOne();
     advanceOne(recordId, 'first');
-    assertRefused(recordId, 'first', 'has changed');
-    assertRefused(recordId, 'third', 'has changed');
-    assertRefused(recordId, null, 'has changed');
+    assertRefused(recordId, 'first', 'already changed the stage');
+    assertRefused(recordId, 'third', 'already changed the stage');
+    assertRefused(recordId, null, 'already changed the stage');
     assertStored('second', 'Open', 1, 2);
   }
 
