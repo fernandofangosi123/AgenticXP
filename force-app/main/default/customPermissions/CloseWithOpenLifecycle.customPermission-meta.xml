@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description
+  >Allows closing a record while its Lifecycle is still open. The Lifecycle is cancelled.</description>
+    <isLicensed>false</isLicensed>
+    <label>Close With Open Lifecycle</label>
+</CustomPermission>

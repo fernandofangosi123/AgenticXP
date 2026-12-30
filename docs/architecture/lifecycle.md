@@ -67,6 +67,12 @@ erDiagram
 - Em lote, um registro que não possa avançar impede todos os outros.
 - O banco admite zero passagens abertas. Se a passagem aberta faltar ou for de outro stage, por ajuste manual, o avanço é recusado: o administrador deve alinhar o histórico a `CurrentStageKey__c`.
 
+### Fechamento do Case
+
+- `CaseTrigger` barra, por qualquer canal, a mudança de aberto para fechado enquanto o Lifecycle estiver em aberto. A regra vale também para administradores e integrações.
+- Com a Custom Permission `CloseWithOpenLifecycle` (permission set `LifecycleClosureOverride`), o Case fecha, o Lifecycle passa a `Cancelled` e a passagem aberta é fechada, na mesma transação. Um histórico inconsistente não impede o cancelamento.
+- O fechamento é identificado por `Case.IsClosed`, sem nomes de status no código. Reabrir o Case não altera o Lifecycle.
+
 ### Configuração após o deploy
 
 Em **Setup → Sharing Settings → Edit**, desmarque **Grant Access Using Hierarchies** em Lifecycle e salve antes de liberar o acesso. Essa opção não está definida nos XML do pacote. Verifique com um superior sem compartilhamento explícito se o Lifecycle do subordinado e suas passagens permanecem privados.
@@ -75,7 +81,7 @@ Os campos universalmente obrigatórios herdam o acesso de leitura do objeto. O p
 
 ### Fora do escopo
 
-- Cancelamento do Lifecycle e fechamento da passagem aberta quando o registro de origem é encerrado.
+- Controle do fechamento da Opportunity.
 - Migração de versões e reinicialização. A unicidade continua valendo após conclusão ou cancelamento.
 - Sincronizar compartilhamento com o registro de origem. O ID textual não transmite acesso.
 - Órfãos são aceitos (exclusão ou merge do registro de origem).

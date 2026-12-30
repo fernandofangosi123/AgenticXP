@@ -3,7 +3,7 @@
  *
  * Usa without sharing e system mode porque os usuários comuns não editam esses objetos, e o Lifecycle
  * pertence a quem abriu o registro primeiro. Quem chama deve conferir antes o acesso ao registro de
- * origem: leitura para criar e edição para avançar.
+ * origem: leitura para criar e edição para avançar ou cancelar.
  */
 public without sharing class LifecycleWriter {
   private static final String STATUS_OPEN = 'Open';
@@ -42,10 +42,10 @@ public without sharing class LifecycleWriter {
   }
 
   /**
-   * Fecha as passagens abertas e grava o novo stage e a nova situação dos Lifecycles. Os que continuam
+   * Fecha as passagens abertas e grava o novo stage ou a nova situação dos Lifecycles. Os que continuam
    * em aberto ganham a passagem do novo stage. Qualquer erro desfaz toda a gravação.
    */
-  public void advance(
+  public void saveTransition(
     List<Lifecycle__c> lifecycles,
     List<LifecycleStageHistory__c> openEntries
   ) {
@@ -65,14 +65,14 @@ public without sharing class LifecycleWriter {
       }
     }
 
-    Savepoint beforeAdvance = Database.setSavepoint();
+    Savepoint beforeTransition = Database.setSavepoint();
     try {
       // Nesta ordem: a regra SingleOpenStage recusa duas passagens abertas.
       update as system closedEntries;
       insert as system nextEntries;
       update as system lifecycles;
     } catch (Exception e) {
-      Database.rollback(beforeAdvance);
+      Database.rollback(beforeTransition);
       throw e;
     }
   }

@@ -168,7 +168,7 @@ public with sharing class LifecycleService implements ILifecycleService {
         )
       );
     }
-    new LifecycleWriter().advance(lifecycles, openEntries);
+    new LifecycleWriter().saveTransition(lifecycles, openEntries);
   }
 
   // Um histórico que não corresponde ao stage atual foi alterado fora do processo.

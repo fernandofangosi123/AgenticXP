@@ -16,6 +16,24 @@ public with sharing class LifecycleTestFactory {
     return createUser(true, true);
   }
 
+  /** Cria um usuário que pode fechar registros com o Lifecycle em aberto. */
+  public static User createClosureOverrider() {
+    User person = createUser(false);
+    System.runAs(new User(Id = UserInfo.getUserId())) {
+      insert as system new PermissionSetAssignment(
+        AssigneeId = person.Id,
+        PermissionSetId = [
+          SELECT Id
+          FROM PermissionSet
+          WHERE Name = 'LifecycleClosureOverride'
+          WITH SYSTEM_MODE
+        ]
+        .Id
+      );
+    }
+    return person;
+  }
+
   private static User createUser(
     Boolean canReadAccounts,
     Boolean canEditAccounts

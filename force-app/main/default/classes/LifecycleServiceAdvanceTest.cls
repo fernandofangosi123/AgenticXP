@@ -376,7 +376,7 @@ private with sharing class LifecycleServiceAdvanceTest {
     ];
     try {
       new LifecycleWriter()
-        .advance(
+        .saveTransition(
           new List<Lifecycle__c>{
             new Lifecycle__c(
               Id = storedLifecycle().Id,
